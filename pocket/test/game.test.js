@@ -435,6 +435,25 @@ test('o chefe concede ouro e poção garantida, sem repetir o saque', () => {
   assert.deepEqual(resumed.data, afterChest)
 })
 
+test('rever o templo termina a queda sem alterar a jornada e o ciclo seguinte redefine a esquiva',()=>{
+ const g=new Game({zone:1})
+ g.player.facing=-1
+ g.hit(g.goal,g.goal.hp)
+ g.step(.02)
+ g.interact('chest')
+ const saved=structuredClone(g.data)
+ assert.ok(g.fallen.length)
+ for(let i=0;i<180;i++)g.step(1/60)
+ assert.deepEqual(g.data,saved)
+ assert.equal(g.fallen.length,0)
+ g.next()
+ assert.equal(g.player.facing,1)
+ const x=g.player.pos.x-g.player.pos.y
+ g.use(3)
+ g.step(.05)
+ assert.ok(g.player.pos.x-g.player.pos.y>x)
+})
+
 test('a reserva só limita saques gratuitos, inclusive depois da recarga',()=>{
   for(const stock of [8,10,11,12,40]){
     const g=new Game({zone:1,potions:stock})

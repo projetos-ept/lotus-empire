@@ -111,11 +111,16 @@ test('as luzes mantêm posição, raio e opacidade ao tocar as bordas da câmera
 test('o portal lunar reaparece ao mover ou girar a câmera, inclusive em modo econômico', async t => {
   let resize
   const globals={
-    Image:class {async decode(){}},
+    Image:class {
+      set src(value){this.url=value;this.naturalWidth=1536;queueMicrotask(()=>this.onload?.())}
+      get src(){return this.url}
+      async decode(){}
+    },
     window:{addEventListener(type,fn){if(type==='resize')resize=fn}},
     innerWidth:390,innerHeight:844,devicePixelRatio:2
   }
   Object.assign(globalThis,globals)
+  document.baseURI='file:///lotus/index.html'
   document.documentElement={style:{setProperty:noop}}
   t.after(()=>{
     for(const key in globals) delete globalThis[key]

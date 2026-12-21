@@ -3,6 +3,7 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/pendencias.md
 !/pocket/
 /pocket/*
 !/pocket/index.html
@@ -16,6 +17,7 @@
 !/pocket/public/
 !/pocket/dist/
 !/pocket/TESTES.md
+!/pocket/QA.md
 !/pocket/RITMO.md
 !/pocket/ARTE.md
 !/pocket/ARTE-2.md

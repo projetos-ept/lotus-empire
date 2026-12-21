@@ -12,6 +12,7 @@ export const project = p => [768+(p.x-p.y)*.8, 520+(p.x+p.y)*.44]
 export const floor = (x,y)=>new Vector2((x-768)/1.6+(y-520)/.88,(y-520)/.88-(x-768)/1.6)
 export const direction=v=>(Math.round(Math.atan2(v.x-v.y,v.x+v.y)*4/Math.PI)+8)%8
 export const maxWaves=10
+export const projectileRadius=79
 // Somente o saque gratuito completa a reserva. A botica e o mercado
 // permitem estocar mais, e uma jornada antiga conserva o excedente.
 export const potionReserve=12
@@ -65,6 +66,24 @@ const legal=(a,n)=>Array.isArray(a)&&a.length===4&&[0,1,2,3].every(i=>Number.isS
 const accuracy=n=>Math.min(.4,n*.008)
 const evasion=n=>Math.min(.25,n*.004)
 const strength=(hero,[muscle,nerve,,mind])=>muscle+Math.floor((hero===1?nerve:hero===2?mind:0)/2)
+const xpNeed=level=>85+25*level
+
+// Os custos formam uma progressão aritmética. A busca binária evita percorrer
+// milhões de níveis ao recuperar uma jornada antiga com muito XP acumulado.
+function settleXP(s){
+ if(!Number.isSafeInteger(s.lvl)||s.lvl<1||!Number.isSafeInteger(s.xp)||s.xp<xpNeed(s.lvl))return 0
+ const first=xpNeed(s.lvl)
+ const cost=n=>n*(first+xpNeed(s.lvl+n-1))/2
+ let low=1,high=Math.floor(s.xp/first)+1
+ while(high-low>1){
+  const mid=Math.floor((low+high)/2)
+  if(cost(mid)<=s.xp)low=mid
+  else high=mid
+ }
+ s.xp-=cost(low)
+ s.lvl+=low
+ return low
+}
 
 // Os totais antigos da campanha são compartilhados entre os heróis. O diário
 // só atribui a cada um os eventos observados a partir desta versão.
@@ -88,6 +107,7 @@ export class Game{
  constructor(save={},emit=()=>{}){
   this.emit=emit
   this.data={hero:0,lvl:1,xp:0,round:0,gold:30,potions:3,boost:0,ward:0,zone:0,won:false,dead:[],jobs:[null,null,null],...save}
+  settleXP(this.data)
   this.data.alt??=false
   this.data.wave??=1
   this.data.skipped??=0
@@ -150,15 +170,17 @@ export class Game{
   const old=this.max
   const previous={...this.data.bag.equipped}
   if(!(stone==null?equip(this.data,id):refine(this.data,id,stone)))return false
-  const updated=this.life+(this.max-old)
-  if(stone==null&&updated<=0){
+  const max=this.max
+  // Impede retirar uma peça que sustenta os últimos pontos de vida.
+  if(stone==null&&this.life<=old-max){
    this.data.bag.equipped=previous
    return false
   }
-  this.life=Math.min(this.max,updated)
+  // Mesmo critério de applyStats. Alternar roupa e Coração não gera cura.
+  if(old!==max)this.life=Math.min(max,max*(this.life/old))
   this.emit('save');return true
  }
- get need(){return 85+this.data.lvl*25}
+ get need(){return xpNeed(this.data.lvl)}
  get objective(){return this.data.won?'Desafio concluído':this.data.zone?this.enemies.length?'Derrote '+this.enemies[0].name.replace(/^[OA] /,m=>m.toLowerCase()):'Abra o baú dourado':this.enemies.length?'Derrote as feras':this.hunting?'Próxima onda…':'Atravesse o portal'}
  get goal(){return this.data.won?'again':this.enemies.length?this.closest():this.data.zone?'chest':'gate'}
  load(){
@@ -171,7 +193,7 @@ export class Game{
   this.hero.skills.forEach((a,i)=>this.bar.slots[i]=a)
   this.cd=[0,0,0,0,0];this.mana=this.maxMana;this.life=this.max;this.inv=0;this.dash=0
   this.cancel();this.warning=null;this.over=false;this.shots=[];this.shield=0;this.guard=0;this.haste=0;this.combo=0
-  this.dots={poison:0,slow:0,root:0};this.antidote=0;this.pool=[];this.fallen=[];Object.assign(this.player,{dir:1,cast:0,strike:0,flash:0});this.active=0
+  this.dots={poison:0,slow:0,root:0};this.antidote=0;this.pool=[];this.fallen=[];Object.assign(this.player,{dir:1,facing:1,cast:0,strike:0,flash:0});this.active=0
   this.player.pos=s.zone?floor(585,605):floor(774,543)
   this.hunting=false;this.delay=0
   this.spawn()
@@ -300,7 +322,8 @@ export class Game{
    if(it.kind==='gold')s.gold+=it.amount
    else if(s.potions<potionReserve){s.potions+=potionLoot(s,it.amount);this.emit('extra',m.pos,'+1 poção')}
   }
-  if(s.xp>=this.need){s.xp-=this.need;s.lvl++;this.life=this.max;this.mana=this.maxMana;this.emit('level',s.lvl)}
+  const levels=settleXP(s)
+  if(levels){this.life=this.max;this.mana=this.maxMana;this.emit('level',s.lvl,levels)}
   this.emit('loot',m.pos,m.coins)
   if(!this.enemies.length){
    if(s.wave>=maxWaves)this.hunting=false
@@ -328,7 +351,7 @@ export class Game{
   }
  }
  status(type){
-  if(this.over||this.antidote>0||this.inv>0||!Object.hasOwn(afflictions,type))return
+  if(this.over||this.antidote>0||this.inv>0||!Object.prototype.hasOwnProperty.call(afflictions,type))return
   this.dots[type]=afflictions[type][2]
   this.emit('info',afflictions[type][0]+(type==='root'?' • Use a esquiva para escapar':''))
  }
@@ -343,11 +366,10 @@ export class Game{
   const poison=this.dots.poison
   for(const key of Object.keys(this.dots))this.dots[key]=Math.max(0,this.dots[key]-dt)
   if(Math.ceil(this.dots.poison)<Math.ceil(poison))this.hurt(3,false)
-  this.fallen=this.fallen.filter(m=>(m.death-=dt)>0)
   this.pool=this.pool.filter(b=>{
    b.life-=dt
    if(b.life>0)return true
-   if(b.to.distanceTo(this.player.pos)<79&&this.inv<=0){
+   if(b.to.distanceTo(this.player.pos)<projectileRadius&&this.inv<=0){
     if(this.hurt(b.damage)!==false)this.status(b.type)
    }
    this.emit('burst',b.to,b.type)
@@ -378,7 +400,11 @@ export class Game{
  }
  price(k){return k==='potions'?this.hero.skills[4].price:35+this.data[k]*20}
  step(dt,dir){
-  if(this.over||this.data.won)return
+  if(this.over)return
+  // Ao rever o templo, a queda ainda termina, sem retomar o combate
+  // nem avançar o relógio da campanha depois da abertura do baú.
+  if(this.fallen.length)this.fallen=this.fallen.filter(m=>(m.death-=dt)>0)
+  if(this.data.won)return
   this.tickEffects(dt)
   if(this.over)return
   const p=this.player,s=this.data

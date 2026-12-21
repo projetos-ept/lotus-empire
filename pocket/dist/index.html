@@ -1,8 +1,17 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8"><title>Lotus Empire</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#031923"><link rel="icon" href="data:,">  <script defer src="./assets/index-BOwfodqs.js"></script>
+<head><meta charset="UTF-8"><title>Lotus Empire</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#031923"><link rel="icon" href="data:,">  <script defer src="./assets/index-C88v42m2.js"></script>
 </head>
-<body>
+<body class="starting">
+<style>
+body.starting{margin:0;background:#031923;color:#ffdfa3;font:18px Georgia,serif;text-align:center}
+.starting #scene,.starting #hud,.starting #boot,.starting #veil{display:none}
+#startup{display:none}
+.starting #startup{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;padding:20px;gap:18px}
+#startup strong{font-size:clamp(26px,7vw,60px);letter-spacing:.08em}
+#startup a{color:#9ce5d5;padding:12px}
+</style>
+<div id="startup" role="status"><strong>Lotus Empire</strong><span>Abrindo o jogo…</span><a href="?reabrir=1" onclick="location.replace('?reabrir='+Date.now());return false">Recarregar a página</a><noscript>Ative o JavaScript para jogar.</noscript></div>
 <canvas id="scene" aria-label="Campo de batalha isométrico. Toque no chão para andar ou em uma criatura para atacar."></canvas>
 <div class="shade"></div>
 <div id="hud" inert>

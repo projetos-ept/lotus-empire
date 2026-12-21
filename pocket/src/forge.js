@@ -35,7 +35,7 @@ export function award(s){
   if(s.dead.length===5)tier(2)
   if(s.dead.includes(3))unlock(findGear('mail'))
   const ids=[0,1,0,2,2]
-  bag.gems[ids[s.dead.at(-1)]]++
+  bag.gems[ids[s.dead[s.dead.length-1]]]++
  }
  return [...new Set(gifts)].join(' + ')
 }

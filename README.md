@@ -2,9 +2,11 @@
 
 Há sete dias, o rio de Nalin corre ao contrário. Siga a pista deixada pelo sineiro Arun e descubra o que aconteceu na noite do eclipse.
 
-[**Jogar no navegador**](https://projetos-ept.github.io/lotus-empire/) · [Baixar o jogo offline](https://github.com/projetos-ept/lotus-empire/releases/latest/download/Lotus-Empire.zip) · [Versões](https://github.com/projetos-ept/lotus-empire/releases) · [Relatório de testes](pocket/TESTES.md)
+[**Jogar no navegador**](https://projetos-ept.github.io/lotus-empire/) · [Baixar o jogo offline](https://github.com/projetos-ept/lotus-empire/releases/latest/download/Lotus-Empire.zip) · [Versões](https://github.com/projetos-ept/lotus-empire/releases) · [Relatório de testes e correções](pocket/QA.md)
 
 ![Avir, Mira e o Dragão do Eclipse](pocket/public/lotus-empire.png)
+
+Na primeira visita, o site baixa a arte básica do campo. As animações chegam conforme você joga. Se a aba ainda exibir a versão anterior, use o [link atualizado](https://projetos-ept.github.io/lotus-empire/?v=031) no mesmo navegador para preservar sua jornada.
 
 ## Jogar sem internet
 
@@ -21,6 +23,8 @@ O progresso fica no `localStorage` do navegador, sob a chave `ambara.pocket.v1`,
 3. **Recuperar jornada anterior** permite desfazer a última substituição de uma jornada válida. Esta reserva também é local e pode desaparecer ao limpar os dados do navegador.
 
 Quem vem da versão 0.1.0 deve primeiro abrir a versão nova no mesmo endereço da antiga, preservando a pasta e o perfil. Assim o navegador pode localizar a jornada antes de exportá-la.
+
+Na **0.3.1**, se outra aba alterar a jornada, a aba antiga suspende o salvamento. Você pode baixar uma cópia dela e recarregar para continuar a partida mais recente. Use uma aba por vez. A nova versão também credita níveis pendentes da 0.3.0 e conserva a porcentagem de vida ao alternar equipamentos e atributos.
 
 ## Como jogar
 

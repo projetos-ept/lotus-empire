@@ -12,6 +12,8 @@ test('Oito heróis, oito direções, trajes por nível e troca de folhas durante
   const requests = []
   const stubs = {
     Image: class {
+      set src(value) { this.url=value; this.naturalWidth=1536; queueMicrotask(()=>this.onload?.()) }
+      get src() { return this.url }
       decode() {
         const id = this.src.slice(2, -4)
         if (!directional[id]) return Promise.resolve()
@@ -19,9 +21,9 @@ test('Oito heróis, oito direções, trajes por nível e troca de folhas durante
         requests.push({ id, image: this, ...task })
         return task.promise
       }
-      removeAttribute(name) { delete this[name] }
+      removeAttribute(name) { if(name==='src')delete this.url }
     },
-    document: { documentElement: { style: { setProperty() {} } } },
+    document: { baseURI:'file:///lotus/index.html', documentElement: { style: { setProperty() {} } } },
     window: { addEventListener() {} },
     innerWidth: 1360, innerHeight: 820, devicePixelRatio: 1
   }

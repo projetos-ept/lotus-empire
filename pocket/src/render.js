@@ -1,4 +1,4 @@
-import {project,floor,anchor,afflictions} from './game.js'
+import {project,floor,anchor,afflictions,projectileRadius} from './game.js'
 import {clamp} from '@rpgjs/common'
 import {rects} from './sprites.js'
 import {frames} from './frames.js'
@@ -9,11 +9,54 @@ import {mira} from './mira.js'
 import {chefes} from './chefes.js'
 import {floorTiles} from './tiles.js'
 import {extra} from './extra.js'
+import {dragonMask,dragonBlock} from './dragon-mask.js'
 import {drawArena,drawMotes} from './arenas.js'
 import {pixelRatio,resolution} from './display.js'
 
 const tau=Math.PI*2
+// Projete o raio de dano na diagonal horizontal do piso.
+const reach=projectileRadius*Math.SQRT1_2
+const projectileWidth=project({x:reach,y:-reach})[0]-project({x:0,y:0})[0]
 const art={}
+const loading=new Map(),failedAt=new Map()
+const file=id=>'./'+id+'.png'
+function readImage(id,attempt=0){
+ return new Promise((resolve,reject)=>{
+  const image=new Image()
+  const timer=setTimeout(()=>finish(false),15000)
+  function finish(ok){
+   clearTimeout(timer)
+   image.onload=image.onerror=null
+   if(ok)resolve(image)
+   else{
+    image.removeAttribute('src')
+    reject(new Error('Falha ao abrir '+id))
+   }
+  }
+  image.onload=()=>finish(image.naturalWidth>0)
+  image.onerror=()=>finish(false)
+  image.src=file(id)+(attempt?'?retry='+Date.now():'')
+ })
+}
+function fetchArt(id){
+ if(art[id])return Promise.resolve(art[id])
+ if(!loading.has(id)){
+  const load=readImage(id).catch(()=>readImage(id,1)).then(image=>{
+   art[id]=image
+   failedAt.delete(id)
+   return image
+  }).finally(()=>loading.delete(id))
+  loading.set(id,load)
+ }
+ return loading.get(id)
+}
+// Na web, uma animação que chegou atrasada não impede entrar na partida.
+// Enquanto ela carrega, usamos a pose da folha básica do campo.
+function optional(id){
+ if(!art[id]&&!loading.has(id)&&Date.now()-(failedAt.get(id)||0)>30000)
+  fetchArt(id).catch(()=>failedAt.set(id,Date.now()))
+ return art[id]
+}
 // Essas folhas trazem a própria reação e queda, sem sequência em queda.png.
 const independent={avir,...extra,...directional}
 const heroSheets=['avir','mira','iri','ravi','tara','dev','surya','maya']
@@ -34,12 +77,13 @@ function heroActor(avatar){
    const image=new Image()
    selectedImage=image
    image.src='./'+id+'.png'
-   image.decode().then(()=>{
+   const ready=image.decode?image.decode():new Promise((ok,fail)=>{image.onload=ok;image.onerror=fail})
+   ready.then(()=>{
     if(selectedImage===image)art[id]=image
    },()=>{
     if(selectedImage===image)console.warn('Não foi possível carregar a folha direcional de '+id+'.')
    })
-  }
+  }else optional(id)
  }
  return art[id]?id:null
 }
@@ -51,18 +95,18 @@ const regalia=[
  {light:'#d5faff',tone:'#71eaff',filter:'saturate(.55) brightness(1.22)',tips:7},
  {light:'#ecd5ff',tone:'#b06cff',filter:'hue-rotate(68deg) saturate(.75)',tips:0}
 ]
-export async function loadArt(){
- await Promise.all(['vale','templo','atores','icones','tecnicas','pedras','armas','luvas','vfx0','vfx1','jade','sol','gelo','avir',...Object.keys(frames),...Object.keys(extra)].map(async id=>{
-  const im=new Image();im.src='./'+id+'.png';await im.decode();art[id]=im
- }))
- document.documentElement.style.setProperty('--pic','url("'+art.icones.src+'")')
- document.documentElement.style.setProperty('--tech','url("'+art.tecnicas.src+'")')
- document.documentElement.style.setProperty('--pack','url("'+art.pedras.src+'")')
- document.documentElement.style.setProperty('--weapons','url("'+art.armas.src+'")')
- document.documentElement.style.setProperty('--glove','url("'+art.luvas.src+'")')
+export async function loadArt(web=false,progress=()=>{}){
+ const ids=web?['vale','atores']:['vale','templo','atores','icones','tecnicas','pedras','armas','luvas','vfx0','vfx1','jade','sol','gelo','avir',...Object.keys(frames),...Object.keys(extra)]
+ let count=0
+ progress(0,ids.length)
+ await Promise.all(ids.map(async id=>{await fetchArt(id);progress(++count,ids.length)}))
+ for(const [key,id] of Object.entries({pic:'icones',tech:'tecnicas',pack:'pedras',weapons:'armas',glove:'luvas'})){
+  document.documentElement.style.setProperty('--'+key,'url("'+new URL(file(id),document.baseURI).href+'")')
+ }
 }
-function sprite(ctx,id,r,x,y,size,base=r[3],skin){
+function sprite(ctx,id,r,x,y,size,base=r[3],skin,mask){
  const ratio=size/base,w=r[2]*ratio,h=r[3]*ratio
+ if(mask)skin.touch={mask,left:x-w/2,top:y-h,w,h,step:ratio*dragonBlock}
  if(!skin){
   ctx.drawImage(art[id],...r,x-w/2,y-h,w,h)
   return
@@ -80,14 +124,41 @@ function sprite(ctx,id,r,x,y,size,base=r[3],skin){
  }
  ctx.drawImage(pose,x-w/2,y-h,w,h)
 }
+function touchedDragon(box,x,y){
+ const u=x-box.left,v=y-box.top
+ if(u<0||v<0||u>=box.w||v>=box.h)return false
+ // As linhas da máscara têm até 40 bits, além do limite dos operadores bit a bit.
+ const row=box.mask[Math.floor(v/box.step)]
+ return Math.floor(row/2**Math.floor(u/box.step))%2===1
+}
 export function frame(ctx,i,x,y,size,lvl=1,pose=0){
  const id='av'+i,tier=Math.min(4,lvl-1)
+ if(!art[id]){
+  const r=rects[i%4===3?0:i%4]
+  sprite(ctx,'atores',r,x,y,size)
+  // Os retratos do menu são pintados uma única vez.
+  if(optional(id)||loading.has(id)){
+   const canvas=ctx.canvas
+   if(canvas.id!=='scene'&&loading.has(id))loading.get(id).then(()=>{
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    frame(ctx,i,x,y,size,lvl,pose)
+   }).catch(()=>{})
+  }
+  return
+ }
  sprite(ctx,id,frames[id][pose][tier],x,y,size,frames[id][0][tier][3])
 }
 export function portrait(i,lvl){
  const c=document.createElement('canvas');c.width=c.height=180
- const id='av'+i,[x,y,w,h]=frames[id][0][Math.min(4,lvl-1)],crop=h*.61
- c.getContext('2d').drawImage(art[id],x+w*.53-crop/2,y+2,crop,crop,0,0,180,180)
+ const id='av'+i
+ function paint(){
+  const [x,y,w,h]=art[id]?frames[id][0][Math.min(4,lvl-1)]:rects[i%4===3?0:i%4],crop=h*.61
+  const ctx=c.getContext('2d')
+  ctx.clearRect(0,0,180,180)
+  ctx.drawImage(art[id]||art.atores,x+w*.53-crop/2,y+2,crop,crop,0,0,180,180)
+ }
+ if(!optional(id)&&loading.has(id))loading.get(id).then(paint).catch(()=>{})
+ paint()
  return c
 }
 const names=['boar','cobra','tiger','boss']
@@ -103,6 +174,7 @@ export function createView(canvas,g){
  let economy=resolution()
  let w,h,dpi,camX=0,camY=0,zoom=1,time=0,old=-1,bossSkin
  const fx=[]
+ let encounter=g.encounter,avatar=g.avatar
  const view={}
  const [gateX,gateY]=project(anchor.gate)
  function resize(){
@@ -112,9 +184,24 @@ export function createView(canvas,g){
  window.addEventListener('resize',resize);resize()
  function camera(dt){
   zoom=Math.max(w/1536,h/1024,Math.min(w/1390,h/865))
-  if(w/h<1.15)zoom=Math.max(h/1024,Math.min(.89,w/473))
+  if(w/h<1.15)zoom=Math.max(h/1024,Math.min(.89,w/(g.data.zone?560:473)))
   const [x,y]=project(g.player.pos)
-  const u=clamp(x-w/zoom*.50,0,1536-w/zoom),v=clamp(y-h/zoom*.54,0,1024-h/zoom)
+  const width=w/zoom,height=h/zoom
+  let center=x,above=height*.54
+  if(g.data.zone&&g.enemies.length){
+   const [bx,by]=project(g.enemies[0].pos)
+   // Em retrato, abra espaço para o chefe sem levar o herói para fora da
+   // câmera. Quando os dois se aproximam, o foco volta ao personagem.
+   const room=Math.max(0,width/2-55)
+   const shift=Math.max(0,Math.abs(bx-x)+110-width/2)
+   center+=Math.sign(bx-x)*Math.min(shift,room)
+   // Reserve espaço para a barra sobre o chefe, sem descer até os atalhos.
+   above=clamp(y-by+185+70/zoom,above,height*.65)
+  }else if(!g.data.zone&&w<400&&w<h){
+   // Deixe a primeira fera e seu rótulo abaixo do objetivo e do botão de caça.
+   above=Math.min(height*.65,Math.max(above,263+193/zoom))
+  }
+  const u=clamp(center-width/2,0,1536-width),v=clamp(y-above,0,1024-height)
   const a=g.data.zone!==old?1:1-Math.exp(-8*dt)
   camX+=(u-camX)*a;camY+=(v-camY)*a;old=g.data.zone
   // Limites em coordenadas da pintura, com dois pixels físicos de folga
@@ -207,7 +294,20 @@ export function createView(canvas,g){
   text(open?'Portal aberto':'Portal selado',0,-112,rim,Math.max(20,15/zoom))
   c.restore()
  }
+ function syncEffects(){
+  // A troca de área, ciclo ou onda cria outro encontro. A troca de herói
+  // interrompe só os efeitos pessoais, preservando o saque e os impactos.
+  if(encounter!==g.encounter){
+   fx.length=0;encounter=g.encounter
+  }else if(avatar!==g.avatar){
+   for(let i=fx.length-1;i>=0;i--){
+    if(['cast','tech','heal','dash','wave'].includes(fx[i].k))fx.splice(i,1)
+   }
+  }
+  avatar=g.avatar
+ }
  function effect(k,p,n){
+  syncEffects()
   if(k==='enter'){fx.length=0;return}
   if(!p||typeof p!=='object')return
   let [x,y]=project(p)
@@ -249,9 +349,11 @@ export function createView(canvas,g){
     const [xs,ys]=spellXY[sheet],a=Math.min(5,Math.floor(f*6))
     const size=power===1?365:power===2?166:196
     if(power!==1)[x,y]=project(g.player.pos)
-    c.drawImage(art['vfx'+sheet],xs[a]+1,ys[row]+1,xs[a+1]-xs[a]-2,ys[row+1]-ys[row]-2,x-size/2,y-size*(power===1?.59:.8),size,size)
+    const effectSheet=optional('vfx'+sheet)
+    if(effectSheet)c.drawImage(effectSheet,xs[a]+1,ys[row]+1,xs[a+1]-xs[a]-2,ys[row+1]-ys[row]-2,x-size/2,y-size*(power===1?.59:.8),size,size)
+    else light(x,y-45,90,g.hero.color)
    }else if(k==='burst'){
-    ellipse(x,y,f*94,afflictions[n][1]+'22',afflictions[n][1],3)
+    ellipse(x,y,f*projectileWidth,afflictions[n][1]+'22',afflictions[n][1],3)
    }else if(k==='hit'||k==='hurt'){
     light(x,y-42,48*(1-f),k==='hit'?'#ffdc77':'#ff2755')
     text((k==='hurt'?'−':'')+n,x+15,y-100-61*f,k==='hit'?'#fff6bc':'#ff7768',24)
@@ -317,8 +419,8 @@ export function createView(canvas,g){
   if(m.flash>.08)c.filter='brightness(1.65)'
   if(m.stun>0)text('✦ ✦',x,y-sz-32,'#ffd070',18)
   if(isPlayer&&rank>=2){c.shadowColor=spirit[rank-1];c.shadowBlur=rank*2}
-  if(!foe&&!isPlayer)sprite(c,'atores',rects[i],x,y+5,sz)
-  else if(actor&&!independent[actor]&&(!boss||actor==='boss')&&((fallen&&fallen<.55)||(phaseCol===6&&m.flash<.08))){
+  if(!isPlayer&&(!foe||!optional(actor)))sprite(c,'atores',rects[i],x,y+5,sz)
+  else if(actor&&!independent[actor]&&(!boss||actor==='boss')&&((fallen&&fallen<.55)||(phaseCol===6&&m.flash<.08))&&optional('queda')){
    const col=fallen?Math.min(5,2+Math.floor((.55-fallen)*7.25)):m.flash>.04?0:1
    const row=foe?i-2:0
    const r=frames.queda[row][col]
@@ -327,7 +429,7 @@ export function createView(canvas,g){
    const dir=order[actor]?.rows[m.dir]??m.dir,col=order[actor]?.cols[phaseCol]??phaseCol
    const line=(independent[actor]||frames[actor])[dir]
    const base=Math.max(...line.slice(0,5).map(a=>a[3]))
-   sprite(c,actor,line[col],x,y+5-lift,sz,base,boss&&bossSkin)
+   sprite(c,actor,line[col],x,y+5-lift,sz,base,boss&&bossSkin,dragon&&dragonMask[dir][col])
   }else{
    const pose=phaseCol===5?3:phaseCol===4?2:walk?1+Math.floor(time*9)%2:0
    frame(c,g.avatar,x,y+5-lift,sz,rank,pose)
@@ -363,13 +465,17 @@ export function createView(canvas,g){
    if(m===g.player||m.death)continue
    const [a,b]=project(m.pos),k=m.type===6?1.75:1
    if(Math.abs(a-u)<Math.max(49*k,24/zoom)&&v>b-109*k&&v<b+22)return m.type===7?'monk':m.type===8?'chest':m
+   if(m.actor==='bicho4'&&bossSkin?.owner===m&&bossSkin.touch&&touchedDragon(bossSkin.touch,u,v))return m
   }
   if(!g.data.zone&&u>1130&&v<378)return 'gate'
   return floor(u,v)
  }
  function draw(dt){
+  syncEffects()
   time+=dt;camera(dt)
   c.setTransform(dpi*zoom,0,0,dpi*zoom,-camX*dpi*zoom,-camY*dpi*zoom)
+  if(g.encounter.stage>0)for(const id of ['templo','jade','sol','gelo'])optional(id)
+  else if(g.data.zone)optional('templo')
   drawArena(c,art,g,time)
   if(!g.over)g.diedAt=time
   if(!g.data.zone)bossSkin=null
@@ -395,7 +501,7 @@ export function createView(canvas,g){
   }
   for(const b of g.pool){
    const f=1-b.life/b.total,color=afflictions[b.type][1]
-   ellipse(...project(b.to),86,color+'22',color,2)
+   ellipse(...project(b.to),projectileWidth,color+'22',color,2)
    for(let k=7;k>=0;k--){
     const t=Math.max(0,f-k*.024),[x,y]=project(b.from.lerp(b.to,t))
     const z=y-60*(1-t)-36*Math.sin(t*Math.PI)

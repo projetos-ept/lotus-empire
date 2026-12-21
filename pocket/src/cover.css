@@ -97,7 +97,7 @@
 }
 @media(max-width:670px) and (orientation:landscape),(max-height:520px) and (orientation:landscape) {
   #arrival {display:none}
-  #arrival.error {display:block;font:13px 'Segoe UI',sans-serif}
+  #arrival.error,#arrival.loading {display:block;font:13px 'Segoe UI',sans-serif}
   .cover-actions {gap:5px;top:80%}
   #play {font-size:16px;padding:9px 22px}
   #read {font-size:13px;padding:6px 0}

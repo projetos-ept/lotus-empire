@@ -1,5 +1,9 @@
 # Lotus Empire — verificação da campanha
 
+## Versão 0.3.1 · 21 de dezembro de 2026
+
+**125 testes passaram.** A [bateria ampliada e o relatório das correções](QA.md) descrevem os testes de transferência entre perfis, conflitos de abas, combate, troca de equipamento, seleção do dragão, telas e câmeras. Foram repetidas dez campanhas simuladas. Ainda faltam medições com pessoas em aparelhos físicos.
+
 ## Versão 0.3.0 · 21 de dezembro de 2026
 
 **118 testes automatizados passaram.** Os [resultados de dez campanhas e oito aberturas](RITMO.md) separam os dois modos de caça e as quatro classes. O primeiro contrato terminou entre 5min03s e 6min11s de atividade simulada. A repetição nas etapas longas e o baixo consumo de poções precisam de observação com pessoas. Os ensaios não incluem sessões em celulares físicos.

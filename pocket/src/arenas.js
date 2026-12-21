@@ -39,7 +39,7 @@ function seal(c,art,index,x,y,r,aspect=.57){
  c.strokeStyle='#b57539';c.lineWidth=7;c.stroke()
  c.strokeStyle='#ffe2a2';c.lineWidth=3;c.stroke()
  c.clip()
- c.drawImage(art[maps[index]],u-w,v-h,w*2,h*2,-r,-r,2*r,2*r)
+ c.drawImage(art[maps[index]]||art.vale,u-w,v-h,w*2,h*2,-r,-r,2*r,2*r)
  c.restore()
 }
 
@@ -104,7 +104,7 @@ function ornament(c,art,id,x,y,scale){
   c.fillStyle='#1f0c1454';c.fill()
  }
  c.translate(-u,-v);c.clip(outlines[id]??=new Path2D(outline))
- c.drawImage(art[source],0,0,W,H)
+ c.drawImage(art[source]||art.vale,0,0,W,H)
  c.restore()
 }
 
@@ -242,11 +242,11 @@ export function drawArena(c,art,g,time){
  const e=g.encounter,zone=+g.data.zone
  if(!e||e.stage===0){
   const id=!e?(zone?4:g.region||0):zone?4:0
-  c.drawImage(art[maps[id]],0,0,W,H)
+  c.drawImage(art[maps[id]]||art.vale,0,0,W,H)
   return
  }
  const base=(e.biome+zone*4)%5
- const source=art[maps[base]]
+ const source=art[maps[base]]||art.vale
  if(!previous||previous.biome!==e.biome||previous.zone!==zone||previous.stage!==e.stage||
   previous.variant!==e.variant||previous.layout!==e.layout||previous.palette!==e.palette||
   previous.formation!==e.formation||previous.boss!==e.boss||!samePaintings(art)){

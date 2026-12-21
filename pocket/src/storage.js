@@ -20,7 +20,7 @@ function validate(s){
  check([0,1].includes(s.zone)&&typeof s.won==='boolean')
  check(Array.isArray(s.dead)&&new Set(s.dead).size===s.dead.length&&s.dead.every(n=>count(n)&&n<(s.zone?1:5)))
  check(!s.won||(s.zone===1&&s.dead.includes(0)))
- if(Object.hasOwn(s,'chestPotions'))check(s.won&&count(s.chestPotions)&&s.chestPotions<=2)
+ if(Object.prototype.hasOwnProperty.call(s,'chestPotions'))check(s.won&&count(s.chestPotions)&&s.chestPotions<=2)
  check(list(s.jobs,8,j=>j===null||j===0||j===1))
  check(list(s.attributes,8,a=>list(a,4)&&a.reduce((sum,n)=>sum+n,0)<=5*s.lvl))
  const c=s.campaign
@@ -46,7 +46,7 @@ function validate(s){
   const id=equipped[slot]
   if(slot==='charm'&&id===null)continue
   const item=gear.find(a=>a.id===id)
-  check(item&&Object.hasOwn(b.rank,id))
+  check(item&&Object.prototype.hasOwnProperty.call(b.rank,id))
   check(slot===(item.hero!=null?'weapon'+item.hero:item.charm?'charm':'armor'))
  }
 }
@@ -81,6 +81,35 @@ export function readBackup(text){
 
 export function saveJourney(data){
  return storage.save(null,0,JSON.stringify(data),{date:Date.now()})
+}
+
+// Cada aba acompanha o último conteúdo que leu ou salvou. Uma alteração
+// só na data do RPG-JS não significa que a jornada avançou em outra aba.
+export function journeySession(){
+ let known
+ const current=()=>localStorage.getItem(saveKey)
+ function follow(){known=current()}
+ function changed(){
+  const raw=current()
+  if(raw===known)return false
+  try{
+   const before=JSON.parse(known)?.[0]?.snapshot
+   return typeof before!=='string'||before!==JSON.parse(raw)?.[0]?.snapshot
+  }catch{return true}
+ }
+ return {
+  read(){follow();return readSlot(known)},
+  follow,changed,
+  save(data){
+   // pagehide também pode vir antes do evento storage da outra aba.
+   if(changed())return null
+   const write=saveJourney(data)
+   // O adaptador local grava com setItem dentro da própria chamada.
+   // Um segundo evento no mesmo quadro já precisa reconhecer esta gravação.
+   follow()
+   return write
+  }
+ }
 }
 
 // Só a confirmação explícita de importação ou reinício atualiza a cópia de

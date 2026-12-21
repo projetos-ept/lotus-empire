@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {Game} from '../src/game.js'
 import {combatTick} from '../tools/simular-campanha.mjs'
-import {makeBackup,readBackup,saveKey,readSlot,saveJourney,previousKey,replaceJourney,maxFileSize} from '../src/storage.js'
+import {journeySession,makeBackup,readBackup,saveKey,readSlot,saveJourney,previousKey,replaceJourney,maxFileSize} from '../src/storage.js'
 
 function memory(t){
  const data=new Map()
@@ -12,6 +12,50 @@ function memory(t){
  t.after(()=>delete globalThis.localStorage)
  return data
 }
+
+test('abas não sobrescrevem mudanças alheias mesmo antes do evento storage',async t=>{
+ const entries=memory(t)
+ const a=journeySession(),b=journeySession()
+ assert.equal(a.read(),null)
+ const hero=new Game({hero:1}).data
+ await a.save(hero)
+ assert.deepEqual(b.read(),hero)
+ const raw=JSON.parse(entries.get(saveKey))
+ raw[0].date+=10
+ entries.set(saveKey,JSON.stringify(raw))
+ assert.equal(a.changed(),false)
+ hero.hero=3
+ await a.save(hero)
+ assert.equal(b.changed(),true)
+ assert.equal(b.save(new Game().data),null)
+ assert.equal(readSlot(entries.get(saveKey)).hero,3)
+ b.follow()
+ assert.equal(b.changed(),false)
+ entries.set(saveKey,'danificado')
+ assert.equal(b.save(hero),null)
+ assert.equal(entries.get(saveKey),'danificado')
+ entries.delete(saveKey)
+ assert.equal(b.save(hero),null)
+ assert.equal(entries.has(saveKey),false)
+})
+
+test('uma aba pode salvar no mesmo quadro e voltar a gravar quando há espaço',async t=>{
+ const entries=memory(t)
+ const a=journeySession(),g=new Game()
+ a.read()
+ const writes=[a.save(g.data)]
+ g.data.gold+=17
+ writes.push(a.save(g.data))
+ await Promise.all(writes)
+ assert.equal(readSlot(entries.get(saveKey)).gold,47)
+ const put=localStorage.setItem
+ localStorage.setItem=()=>{throw new Error('quota')}
+ g.data.gold-=10
+ await assert.rejects(a.save(g.data),/quota/)
+ localStorage.setItem=put
+ await a.save(g.data)
+ assert.equal(readSlot(entries.get(saveKey)).gold,37)
+})
 
 test('a chave antiga lê as oito Casas e a cópia conserva as duas áreas, o baú e o diário',async t=>{
  const entries=memory(t)

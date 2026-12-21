@@ -151,7 +151,7 @@ test('Ravi e Maya compartilham manoplas refinadas, sem usar as armas das outras 
   for (const id of ['w04', 'w14', 'w24']) expectRejection(twin, id)
 })
 
-test('trocar vida por ataque no amuleto só é permitido quando sobra pelo menos 1 HP', () => {
+test('trocar o amuleto exige mais vida que o bônus retirado e mantém a porcentagem', () => {
   const g = unlockedRegion()
   finishRun(g)
   assert.equal(g.changeGear('sun'), true)
@@ -159,8 +159,9 @@ test('trocar vida por ataque no amuleto só é permitido quando sobra pelo menos
   expectRejection(g, 'ring')
   assert.equal(g.data.bag.equipped.charm, 'sun')
   g.life++
+  const fraction = g.life / g.max
   assert.equal(g.changeGear('ring'), true)
-  assert.equal(g.life, 1)
+  assert.ok(Math.abs(g.life / g.max - fraction) < 1e-10)
   assert.equal(g.data.bag.equipped.charm, 'ring')
 })
 
@@ -169,18 +170,19 @@ test('as armas são individuais e os bônus de armadura e amuleto não se acumul
   finishRun(g)
   const {atk, max} = g
   g.hurt(40)
+  const fraction = g.life / max
   assert.equal(g.changeGear('w04'), true)
   assert.equal(g.atk, atk + 17)
   expectRejection(g, 'w14')
   assert.equal(g.changeGear('mail'), true)
   assert.equal(g.max, max + 28)
-  assert.equal(g.life, g.max - 40)
+  assert.ok(Math.abs(g.life / g.max - fraction) < 1e-10)
   assert.equal(g.changeGear('sun'), true)
   assert.equal(g.max, max + 28 + 18)
   assert.equal(total(g.data, 'hp'), 46)
   assert.equal(g.changeGear('ring'), true)
   assert.equal(g.max, max + 28)
-  assert.equal(g.life, g.max - 40)
+  assert.ok(Math.abs(g.life / g.max - fraction) < 1e-10)
   assert.equal(g.atk, atk + 17 + 6)
   assert.equal(equipped(g.data, findGear('sun')), false)
   assert.equal(equipped(g.data, findGear('ring')), true)

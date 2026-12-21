@@ -10,7 +10,7 @@ import {town,world,readChronicle} from './world.js'
 import {lastPage,epilogue,currentStory} from './lore.js'
 import {diary} from './diary.js'
 import {attributes} from './stats.js'
-import {readSlot,replaceJourney,saveJourney,saveKey} from './storage.js'
+import {journeySession,replaceJourney,saveKey} from './storage.js'
 import {backups} from './backups.js'
 import {frameMeter,display} from './display.js'
 import {Vector2} from '@rpgjs/common'
@@ -21,6 +21,8 @@ import {inventory,jobsMenu,setArt} from './panel.js'
 const $=s=>document.querySelector(s)
 const keys=new Set()
 const meter=frameMeter()
+const session=journeySession()
+let stale=false,temporaryAccepted=false
 let g,view,modal='cover',muted=true,ctx,toastTimer,last=0,failed=false,protectedSave=false
 const msg=str=>{
  $('#toast').textContent=str;$('#toast').style.opacity=1
@@ -38,6 +40,23 @@ function chime(f,length=.15,type='sine'){
  a.gain.setValueAtTime(.08,t);a.gain.exponentialRampToValueAtTime(.001,t+length)
  s.connect(a);a.connect(ctx.destination);s.start();s.stop(t+length)
 }
+function checkForChanges(){
+ // Mesmo uma aba iniciada com dados ilegíveis precisa respeitar uma
+ // restauração feita em outra aba depois da abertura do jogo.
+ if(stale)return true
+ try{if(!session.changed())return false}catch{return false}
+ stale=true
+ if(!$('#boot').hidden){
+  $('#arrival').textContent='Jornada atualizada em outra aba.'
+  $('#play').textContent='Recarregar jornada'
+ }else if((!modal||modal==='menu')&&!g.over)open('conflict')
+ else msg('Jornada alterada em outra aba • Salvamento suspenso')
+ return true
+}
+function saveFailed(){
+ if(!failed)msg('Salvamento indisponível • Baixe uma cópia no menu')
+ failed=true
+}
 function emit(k,p,n){
  view?.effect(k,p,n)
  if(k==='save'){
@@ -46,10 +65,19 @@ function emit(k,p,n){
    $('#town').classList.toggle('ready',ready>=0)
    $('#town').onclick=()=>open('town',ready>=0?ready:g.region)
   }
-  if(g&&!protectedSave)saveJourney(g.data).then(()=>{failed=false}).catch(()=>{if(!failed)msg('Salvamento indisponível • Baixe uma cópia no menu');failed=true})
+  if(g&&!protectedSave&&!stale){
+   try{
+    const write=session.save(g.data)
+    if(!write)checkForChanges()
+    else write.then(()=>{failed=false}).catch(saveFailed)
+   }catch{saveFailed()}
+  }
  }else if(k==='info')msg(p)
  else if(k==='gear'){msg('Mochila • '+p+' disponível')}
- else if(k==='level'){bindTray();msg('Nível '+p+' • +5 pontos de atributos (P)');chime(950,.5);if(p===3)open('jobs')}
+ else if(k==='level'){
+  bindTray();msg('Nível '+p+' • +'+(5*n)+' pontos de atributos (P)');chime(950,.5)
+  if(p>=3&&p-n<3)open('jobs')
+ }
  else if(k==='cast')chime(385,.13,'triangle')
  else if(k==='hit')chime(133,.12,'triangle')
  else if(k==='alarm')chime(116,.8,'triangle')
@@ -115,6 +143,9 @@ function hud(){
 }
 function close(){
  const cover=!$('#boot').hidden
+ // Se a mudança chegou durante um painel, preserve a edição até o jogador
+ // sair dele. Antes de retomar a luta, avise que esta aba parou de salvar.
+ if(!cover&&stale&&!temporaryAccepted&&!g.over){open('conflict');return}
  modal=cover?'cover':''
  $('#veil').hidden=true;$('#boot').inert=false;$('#hud').inert=cover
  keys.clear();last=performance.now();hud()
@@ -133,14 +164,20 @@ function showCover(resuming){
  $('#play').disabled=$('#read').disabled=false
  $('#read').onclick=()=>open('chronicle',resuming?lastPage(s.campaign):0)
  $('#play').onclick=()=>{
+  if(checkForChanges()){location.reload();return}
   $('#boot').hidden=true;close();emit('save')
   if(s.won)open('win')
   else if(!resuming)msg('Nalin • Fale com Arun ou visite Leela na cidade (V)')
  }
+ if(stale){$('#arrival').textContent='Jornada atualizada em outra aba.';$('#play').textContent='Recarregar jornada'}
 }
 async function restore(data){
+ // Confirmações antigas não podem substituir uma jornada que o jogador
+ // ainda não viu. A conferência também cobre o instante antes de storage.
+ if(checkForChanges()){temporaryAccepted=false;open('conflict');return}
  await replaceJourney(data)
- protectedSave=false;failed=false
+ session.follow()
+ protectedSave=false;failed=false;stale=false;temporaryAccepted=false
  g.data=data;g.pending=0
  view.effect('enter')
  g.load();bindTray();close()
@@ -152,7 +189,7 @@ function open(id,r=g.region,npc=''){
  const s=g.data
  if(g.over)id='lost'
  $('#veil section').classList.toggle('wide',['map','heroes','town'].includes(id))
- keys.clear();modal=id;$('#veil').hidden=false;$('#close').hidden=g.over
+ keys.clear();modal=id;$('#veil').hidden=false;$('#close').hidden=g.over||(id==='conflict'&&!temporaryAccepted)
  $('#hud').inert=true;$('#boot').inert=true
  set('#overline',id==='chronicle'?'CRÔNICAS DO IMPÉRIO':'LOTUS EMPIRE   •   CICLO '+(s.round+1));set('#title',npc?(id==='bag'?'Forja de '+npc:npc+' · Boticária'):panels[id])
  const content=$('#content');content.replaceChildren()
@@ -163,7 +200,14 @@ function open(id,r=g.region,npc=''){
  const ui={para,button,content,open,close,chime,msg,r,title:t=>set('#title',t)}
  if(id==='chronicle')readChronicle(g,ui,r,!$('#boot').hidden)
  else if(id==='display')display(ui,view,meter,$('#scene'))
- else if(id==='backups')backups(g,ui,restore,failed||protectedSave)
+ else if(id==='backups')backups(g,ui,restore,failed||protectedSave||stale)
+ else if(id==='conflict'){
+  ui.title('Jornada atualizada em outra aba')
+  para('O salvamento desta aba foi suspenso para proteger a jornada mais recente. Guarde uma cópia em JSON antes de sair. Recarregue para importar ou reiniciar.')
+  button('Guardar uma cópia desta aba',()=>open('backups'))
+  button('Recarregar e descartar as mudanças desta aba',()=>location.reload(),'row')
+  button('Continuar sem salvar',()=>{temporaryAccepted=true;close()},'row')
+ }
  else if(id==='diary'){ui.title('Diário de combate');diary(g,ui)}
  else if(id==='stats'){
   ui.title('Atributos')
@@ -173,6 +217,7 @@ function open(id,r=g.region,npc=''){
  else if(id==='bag')inventory(g,ui)
  else if(id==='jobs')jobsMenu(g,ui)
  else if(id==='menu'){
+  if(stale)button('Salvamento suspenso · Ver opções',()=>open('conflict'),'row')
   button('Continuar',close)
   button('Salvamento local',()=>open('backups'),'row')
   button('Mapa e contratos',()=>open('map'),'row')
@@ -187,7 +232,7 @@ function open(id,r=g.region,npc=''){
   if(s.won)button('Próximo ciclo',()=>open('win'),'row')
   button('Voltar à capa',()=>showCover(true),'row')
   button('Reiniciar jornada',()=>open('reset'),'row')
-  para(protectedSave?'O salvamento anterior está protegido. Para substituí-lo, importe uma cópia ou reinicie a jornada.':failed?'O navegador não permitiu salvar. Baixe uma cópia em Salvamento local.':'Progresso salvo neste navegador após vitórias, compras e trocas de área. A vida volta ao recarregar.')
+  para(stale?'Outra aba atualizou a jornada. Esta aba está em modo temporário.':protectedSave?'O salvamento anterior está protegido. Para substituí-lo, importe uma cópia ou reinicie a jornada.':failed?'O navegador não permitiu salvar. Baixe uma cópia em Salvamento local.':'Progresso salvo neste navegador após vitórias, compras e trocas de área. A vida volta ao recarregar.')
  }else if(id==='reset'){
   para('O nível, o ouro e as melhorias serão zerados. O jogo guarda uma única jornada anterior neste navegador.')
   button('Manter progresso',close)
@@ -309,6 +354,7 @@ function bind(){
  })
  addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()))
  addEventListener('blur',()=>keys.clear())
+ addEventListener('storage',e=>{if(e.key===saveKey||e.key===null)checkForChanges()})
  addEventListener('pagehide',()=>{if($('#boot').hidden)emit('save')})
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('#boot').hidden){emit('save');if(!modal)open('menu')}})
 }
@@ -319,15 +365,29 @@ function loop(t){
  requestAnimationFrame(loop)
 }
 async function start(){
+ document.body.classList.remove('starting')
+ const web=location.protocol==='https:'||location.protocol==='http:'
+ $('#arrival').classList.add('loading')
  let save
- try{save=readSlot(localStorage.getItem(saveKey))??undefined}
+ try{save=session.read()??undefined}
  catch{protectedSave=true}
- await loadArt()
+ await loadArt(web,(done,total)=>{
+  $('#arrival').textContent='Preparando o vale · '+done+' de '+total
+  $('#play').textContent='Carregando '+Math.floor(done/total*100)+'%'
+ })
  try{g=new Game(save,emit)}catch(error){
   if(!save)throw error
   protectedSave=true;save=undefined;g=new Game({},emit)
  }
  view=createView($('#scene'),g)
+ $('#arrival').classList.remove('loading')
  bindTray();bind();hud();view.draw(0);showCover(!!save);last=performance.now();requestAnimationFrame(loop)
 }
-start().catch(e=>{console.error(e);$('#arrival').classList.add('error');$('#arrival').textContent='Não foi possível carregar o vale. Verifique a pasta de imagens.'})
+start().catch(e=>{
+ console.error(e)
+ $('#arrival').classList.add('error')
+ $('#arrival').textContent=location.protocol==='file:'?'Verifique se o ZIP foi extraído por completo.':'Não foi possível abrir o vale. Verifique a conexão e tente novamente.'
+ $('#play').textContent='Tentar novamente'
+ $('#play').disabled=false
+ $('#play').onclick=()=>location.reload()
+})
