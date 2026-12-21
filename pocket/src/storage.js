@@ -20,6 +20,7 @@ function validate(s){
  check([0,1].includes(s.zone)&&typeof s.won==='boolean')
  check(Array.isArray(s.dead)&&new Set(s.dead).size===s.dead.length&&s.dead.every(n=>count(n)&&n<(s.zone?1:5)))
  check(!s.won||(s.zone===1&&s.dead.includes(0)))
+ if(Object.hasOwn(s,'chestPotions'))check(s.won&&count(s.chestPotions)&&s.chestPotions<=2)
  check(list(s.jobs,8,j=>j===null||j===0||j===1))
  check(list(s.attributes,8,a=>list(a,4)&&a.reduce((sum,n)=>sum+n,0)<=5*s.lvl))
  const c=s.campaign

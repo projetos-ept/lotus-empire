@@ -1,4 +1,6 @@
 html,body{touch-action:auto}
+#quest:after{content:'';position:absolute;inset:auto 10% 0 0;height:3px;transform-origin:left;transform:scaleX(var(--elapsed,0));background:#ffcf79;transition:transform .3s}
+#quest.charged:after{background:#7af5cc}
 #profile.points #portrait:after{content:'+';position:absolute;right:-6px;top:-6px;display:grid;place-items:center;width:22px;height:22px;background:#0b665c;border:1px solid #ffde94;border-radius:50%;font:bold 18px Georgia;color:#fff5c0}
 .name small{text-align:right;line-height:1.1}
 #profile .name{min-height:20px}

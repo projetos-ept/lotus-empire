@@ -2,7 +2,7 @@
 
 Há sete dias, o rio de Nalin corre ao contrário. Siga a pista deixada pelo sineiro Arun e descubra o que aconteceu na noite do eclipse.
 
-[**Baixar o jogo offline**](https://github.com/projetos-ept/lotus-empire/releases/latest/download/Lotus-Empire.zip) · [Versões](https://github.com/projetos-ept/lotus-empire/releases) · [Relatório de testes](pocket/TESTES.md)
+[**Jogar no navegador**](https://projetos-ept.github.io/lotus-empire/) · [Baixar o jogo offline](https://github.com/projetos-ept/lotus-empire/releases/latest/download/Lotus-Empire.zip) · [Versões](https://github.com/projetos-ept/lotus-empire/releases) · [Relatório de testes](pocket/TESTES.md)
 
 ![Avir, Mira e o Dragão do Eclipse](pocket/public/lotus-empire.png)
 
@@ -14,7 +14,7 @@ Há sete dias, o rio de Nalin corre ao contrário. Siga a pista deixada pelo sin
 
 ## Guardar ou transferir uma jornada
 
-O progresso fica no `localStorage` do navegador, sob a chave `ambara.pocket.v1`, preservada desde a versão Âmbara Pocket. Use o mesmo perfil, navegador e endereço para continuar. Não há sincronização com o GitHub.
+O progresso fica no `localStorage` do navegador, sob a chave `ambara.pocket.v1`, preservada desde a versão Âmbara Pocket. Use o mesmo perfil, navegador e endereço para continuar. O site do GitHub Pages e o arquivo aberto no computador têm armazenamentos separados. Use a cópia em JSON para levar a jornada de um para o outro.
 
 1. Na partida, use **G** ou **Pausa → Salvamento local → Baixar cópia da jornada**. Guarde o arquivo JSON antes de trocar de pasta, perfil ou aparelho.
 2. Na outra instalação, entre no campo e abra **Salvamento local → Importar arquivo JSON**. Confira o herói, nível, ciclo e tempo antes de confirmar. A posição e a vida voltam ao início da área.
@@ -24,9 +24,11 @@ Quem vem da versão 0.1.0 deve primeiro abrir a versão nova no mesmo endereço 
 
 ## Como jogar
 
-RPG isométrico de ação para uma pessoa, com oito heróis de quatro classes, oito especializações, cinco cidades e 30 contratos. Cada contrato exige mais uma hora acumulada de atividade e termina ao derrotar um chefe após cumprir os objetivos. As campanhas de 30 horas foram simuladas. A duração e a dificuldade ainda precisam de avaliação com jogadores.
+RPG isométrico de ação para uma pessoa, com oito heróis de quatro classes, oito especializações, cinco cidades e 30 contratos. Os primeiros marcos são 5, 20 e 45 minutos acumulados de atividade. Cumpra as metas de combate e coleta e derrote o chefe para avançar. A linha sob o objetivo fica verde ao atingir o tempo. Consulte o mapa para ver o que falta. O último contrato exige pelo menos 30 horas. As campanhas foram simuladas e ainda precisam de avaliação com jogadores.
 
-Na versão **0.2.0**, os oito heróis têm animações em oito direções. As novas folhas de Iri, Ravi, Tara, Dev, Surya e Maya são carregadas uma de cada vez, de acordo com o herói ativo. O [caderno de arte](pocket/ARTE.md) reúne as folhas e suas limitações visuais.
+Na versão **0.3.0**, abra o baú ao concluir o contrato 6 para receber as armas Forbidden e o do contrato 12 para ganhar o Anel da noite. O saque de feras, chefes e baús repõe a reserva até 12 poções. É possível comprar mais na cidade. Equipamentos, refinos e estoques anteriores foram preservados.
+
+Os oito heróis têm animações em oito direções. Uma marca no chão acompanha os golpes. O [caderno de arte](pocket/ARTE.md) reúne as folhas e suas limitações visuais.
 
 | Entrada | Ação |
 | --- | --- |

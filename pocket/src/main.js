@@ -2,8 +2,9 @@ import './style.css'
 import './world.css'
 import './cover.css'
 import {jobs,tribes} from './jobs.js'
-import {townQuest} from './towns.js'
-import {regions,report} from './campaign.js'
+import {townQuest,towns} from './towns.js'
+import {regions,report,contractSeconds,clock} from './campaign.js'
+import {weaponContract,ringContract} from './forge.js'
 import {arenaName} from './encounters.js'
 import {town,world,readChronicle} from './world.js'
 import {lastPage,epilogue,currentStory} from './lore.js'
@@ -13,7 +14,7 @@ import {readSlot,replaceJourney,saveJourney,saveKey} from './storage.js'
 import {backups} from './backups.js'
 import {frameMeter,display} from './display.js'
 import {Vector2} from '@rpgjs/common'
-import {Game,heroes,maxWaves} from './game.js'
+import {Game,heroes,maxWaves,potionReserve} from './game.js'
 import {loadArt,createView,frame,portrait,icon} from './render.js'
 import {inventory,jobsMenu,setArt} from './panel.js'
 
@@ -80,7 +81,7 @@ function bar(sel,cur,max){
  $(sel+' div').style.width=Math.min(100,100*cur/max)+'%'
  set(sel+' span',Math.ceil(cur)+' / '+max)
 }
-let lastQuest=-1
+let lastQuest=-1,lastSecond=-1
 function hud(){
  const s=g.data
  set('#job',g.job?.name||(s.lvl>=3?'Evoluir ↑':g.hero.job.name))
@@ -89,12 +90,21 @@ function hud(){
  $('#profile').classList.toggle('points',g.points.reduce((a,b)=>a+b,0)<g.budget)
  set('#area small','LOTUS EMPIRE  ·  FASE '+(g.encounter.stage+1))
  set('#zone',s.zone?'Santuário do selo':arenaName(g.encounter))
- if(lastQuest!==(s.campaign.done?30:s.campaign.index)){
-  lastQuest=s.campaign.done?30:s.campaign.index;set('#quest strong',s.campaign.done?'Lótus restaurado':report(s.campaign).title.split(' · ')[1])
+ const index=s.campaign.done?30:s.campaign.index,second=Math.floor(s.campaign.seconds)
+ if(lastQuest!==index||lastSecond!==second){
+  const quest=$('#quest')
+  if(lastQuest!==index)set('#quest strong',s.campaign.done?'Lótus restaurado':report(s.campaign).title.split(' · ')[1])
+  lastQuest=index;lastSecond=second
+  const start=index?contractSeconds(index-1):0
+  const end=contractSeconds(Math.min(29,index))
+  const fill=s.campaign.done?1:Math.min(1,Math.max(0,(second-start)/(end-start)))
+  quest.style.setProperty('--elapsed',fill)
+  quest.classList.toggle('charged',fill===1)
+  quest.title='Seguir objetivo'+(s.campaign.done?'':second>=end?' · Tempo cumprido · Confira as metas no mapa (M)':' · Faltam '+clock(end-second)+' de atividade')
  }
  set('#task',s.zone&&g.enemies.length?'Vença o chefe':g.objective);set('#progress',s.zone?'›':s.dead.length+'/5')
  $('#hunt').hidden=!!s.zone||(!g.enemies.length&&s.wave>=maxWaves)
- $('#hunt').setAttribute('aria-pressed',String(g.hunting))
+ if($('#hunt').getAttribute('aria-pressed')!==String(g.hunting))$('#hunt').setAttribute('aria-pressed',String(g.hunting))
  set('#hunt',g.hunting?'■ Parar · Onda '+s.wave+'/'+maxWaves:'▷ Caça contínua')
  const facingBoss=!!(s.zone&&g.enemies.length)
  $('#boss').style.display=facingBoss?'block':'none'
@@ -238,16 +248,24 @@ function open(id,r=g.region,npc=''){
    para(currentStory(s.campaign))
    para(report(s.campaign).objective.replace(regions[g.region].boss,'o próximo chefe'))
   }
-  para('Você recebeu 85 de ouro, duas poções e duas Prajati. A família Forbidden está disponível na mochila. No próximo ciclo, você mantém os heróis e as melhorias.')
+  const potions=s.chestPotions??2
+  para('Baú · 85 de ouro e 2 Prajati'+(potions?' · +'+potions+(potions===1?' poção':' poções'):' · Reserva de poções completa')+'.')
+  if(s.bag.rank.w04==null)para('As armas Forbidden chegam no baú ao concluir o contrato '+weaponContract+'.')
+  else if(s.bag.rank.ring==null)para('Armas Forbidden disponíveis na mochila. O Anel da noite chega no baú ao concluir o contrato '+ringContract+'.')
+  else para('Armas Forbidden e Anel da noite disponíveis na mochila.')
+  button(s.campaign.done?'Continuar explorando':'Iniciar ciclo '+(s.round+2),()=>{g.next();close()})
+  const request=townQuest(s,g.region)
+  button('<span><strong>'+towns[g.region].master+' · '+request.name+'</strong>'+(request.active?request.objective:'Pedido disponível em '+towns[g.region].name)+'</span><em>'+(request.ready?'Entregar':'Ver pedido')+'</em>',()=>open('quests',g.region),'row')
   button('Mapa e contratos',()=>open('map'),'row')
   button('Visitar a cidade',()=>open('town'),'row')
   button('Ver equipamentos',()=>open('bag'),'row')
-  button(s.campaign.done?'Continuar explorando':'Iniciar ciclo '+(s.round+2),()=>{g.next();close()});button('Rever o templo',close,'row')
+  button('Rever o templo',close,'row')
  }else if(id==='help'){
   content.innerHTML='<div class="help"><p><b>Movimento</b> · Toque no chão ou use WASD e as setas. Selecione uma fera para se aproximar e atacar em sequência. Mover interrompe o combate automático.</p><p><b>Missão</b> · Toque no objetivo para seguir o próximo alvo. Vença as cinco feras, entre pelo portal, derrote o chefe e abra o baú.</p><p><b>Mundo</b> · M abre o mapa e os 30 contratos da campanha. V abre a cidade. Visite o mestre de missões antes de caçar, depois volte para receber a recompensa. O mercado vende pedras e poções.</p><p><b>Atalhos</b> · 1 ou espaço ataca, 2 atinge a área ao redor, 3 protege ou cura, 4 esquiva e 5 bebe uma poção. A esquiva usa a direção do movimento ou se afasta da marca do chefe.</p><p><b>Heróis</b> · Toque no retrato ou use C. Escolha a segunda profissão no nível 3. Abra a mochila com B para equipar ou refinar. Esc pausa e H abre este guia.</p></div>'
   para('F ativa a caça contínua. Você ataca até dez ondas, com uma fera de elite por grupo a partir da segunda. Cada onda extra recupera 18% de vida e 20 de energia. Use suas técnicas e poções. Mover-se manualmente encerra a sequência. O portal leva ao chefe.')
   para('A fase muda após cada vitória ou após dez derrotas. Os biomas se alternam dentro da região atual. A caça de escaravelhos vale como javalis, escorpiões como najas e corujas como tigres. A família indica qual material a missão recebe.')
   para('Pressione P ou abra o retrato e escolha Atributos. Distribua cinco pontos por nível. Confira a prévia antes de confirmar.')
+  para('A linha dourada sob o objetivo marca o tempo de atividade do contrato. Quando ficar verde, confira os abates e a coleta no mapa. Feras, chefes e baús repõem até '+potionReserve+' poções. A botica vende unidades extras.')
   para('L abre as Crônicas do Império. J mostra o Diário de combate por herói. Use G ou Salvamento local na pausa para baixar ou importar uma cópia da jornada.')
   button('Entendi',close)
  }

@@ -1,8 +1,9 @@
 import test, {after} from 'node:test'
 import assert from 'node:assert/strict'
-import {drawArena} from '../src/arenas.js'
+import {drawArena, drawMotes} from '../src/arenas.js'
 import {encounter, placement} from '../src/encounters.js'
-import {anchor, floor, inBounds} from '../src/game.js'
+import {anchor, floor, inBounds, Game} from '../src/game.js'
+import {createView, loadArt} from '../src/render.js'
 
 // O espião mede operações enviadas ao Canvas, sem estimar FPS ou tempo de GPU.
 const paintings = ['vale','jade','sol','gelo','templo']
@@ -33,7 +34,8 @@ function screen(width,height) {
   return {
     canvas:{width,height}, save:noop, restore:noop, beginPath:noop, fill:noop,
     moveTo:noop, drawImage(){ drops.length = 0 },
-    ellipse(...args){ drops.push(args) }, drops
+    ellipse(...args){ drops.push(args) },
+    arc(x,y,r){ drops.push([x,y,r,r,this.globalAlpha]) }, drops
   }
 }
 
@@ -79,6 +81,69 @@ test('a câmera em retrato conserva todas as partículas visíveis nos oito clim
   assert.equal(all,40200)
   assert.ok(drawn < all/2)
   t.diagnostic(`Elipses climáticas em 960 quadros, visão integral ${all}, retrato 390 × 844 a 2× ${drawn}.`)
+})
+
+test('as luzes mantêm posição, raio e opacidade ao tocar as bordas da câmera', t => {
+  const full=screen(1536,1024)
+  for (const [width,height,zoom] of [[390,844,390/473],[844,390,844/1390],[1360,820,1360/1390]]) {
+    const mobile=screen(width,height),w=width/zoom,h=height/zoom
+    let motes=0
+    for (let frame=0;frame<960;frame++) {
+      const left=frame%60/59*(1536-w),top=(1-frame%60/59)*(1024-h),pad=2/zoom
+      const bounds={left:left-pad,right:left+w+pad,top:top-pad,bottom:top+h+pad}
+      const visible=([x,y,rx,ry])=>{
+        const r=Math.max(rx,ry)
+        return x+r>=left && x-r<=left+w && y+r>=top && y-r<=top+h
+      }
+      const time=frame*.77
+      mobile.drops.length=full.drops.length=0
+      drawMotes(full,time)
+      drawMotes(mobile,time,bounds)
+      assert.equal(full.drops.length,54)
+      assert.deepEqual(mobile.drops.filter(visible),full.drops.filter(visible))
+      motes+=mobile.drops.length
+    }
+    assert.ok(motes<54*960*(width<height?.4:1))
+    t.diagnostic(`${width} × ${height}, 960 quadros a 1×. Luzes ${motes}/${54*960}`)
+  }
+})
+
+test('o portal lunar reaparece ao mover ou girar a câmera, inclusive em modo econômico', async t => {
+  let resize
+  const globals={
+    Image:class {async decode(){}},
+    window:{addEventListener(type,fn){if(type==='resize')resize=fn}},
+    innerWidth:390,innerHeight:844,devicePixelRatio:2
+  }
+  Object.assign(globalThis,globals)
+  document.documentElement={style:{setProperty:noop}}
+  t.after(()=>{
+    for(const key in globals) delete globalThis[key]
+    delete document.documentElement
+  })
+  await loadArt()
+  const labels=[]
+  const context=new Proxy({createRadialGradient:gradient,fillText(text){labels.push(text)}},
+    {get:(obj,key)=>obj[key]??noop})
+  const g=new Game({round:4,dead:[0,1,2,3,4]})
+  const view=createView({getContext:()=>context},g)
+  view.draw(0)
+  assert.ok(!labels.includes('Portal aberto'))
+  g.player.pos=anchor.gate
+  view.draw(1)
+  assert.ok(labels.includes('Portal aberto'))
+  assert.equal(view.pointer(195,240),'gate')
+  labels.length=0
+  view.setEconomy(true)
+  assert.ok(labels.includes('Portal aberto'))
+  assert.equal(view.pointer(195,240),'gate')
+  labels.length=0
+  g.player.pos=floor(774,543)
+  view.draw(1)
+  assert.ok(!labels.includes('Portal aberto'))
+  globalThis.innerWidth=844;globalThis.innerHeight=390
+  resize();view.draw(0)
+  assert.ok(labels.includes('Portal aberto'))
 })
 
 test('as 46.080 composições iniciais são distintas e todos os pontos de entrada ficam no piso', () => {

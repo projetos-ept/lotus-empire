@@ -59,12 +59,31 @@ test('o arquivo portátil rejeita versões, formas e tipos impróprios antes de 
   p=>p.data.campaign.seconds=-1,p=>p.data.campaign.loot=[1],p=>p.data.towns[0].kills[2]='x',
   p=>p.data.bag.rank.w00=13,p=>p.data.bag.equipped.weapon1='w00',p=>p.data.bag.gems[0]=-1,
   p=>delete p.data.diary,p=>p.data.diary.total[1].seconds=-1,p=>p.data.diary.cycle[3].potions=123,
-  p=>p.data.campaign.startKills=1,p=>p.data.campaign.startBosses=10
+  p=>p.data.campaign.startKills=1,p=>p.data.campaign.startBosses=10,p=>p.data.chestPotions=3
  ]){
   const packet=JSON.parse(text)
   change(packet)
   assert.throws(()=>readBackup(JSON.stringify(packet)))
  }
+})
+
+test('armas e anel da versão 0.2.0 permanecem equipados e refinados no primeiro contrato',()=>{
+ const original=new Game({round:1,potions:72}).data
+ Object.assign(original.bag.rank,{w04:11,ring:4})
+ Object.assign(original.bag.equipped,{weapon0:'w04',charm:'ring'})
+ const saved=readSlot(JSON.stringify([{snapshot:JSON.stringify(original)}]))
+ const g=new Game(readBackup(makeBackup(saved)))
+ for(const m of [...g.enemies])g.hit(m,m.hp)
+ g.interact('gate')
+ g.hit(g.goal,g.goal.hp)
+ g.interact('chest')
+ g.next()
+ assert.equal(g.data.campaign.index,0)
+ assert.deepEqual(g.data.bag.equipped,original.bag.equipped)
+ assert.equal(g.data.bag.rank.w04,11)
+ assert.equal(g.data.bag.rank.ring,4)
+ assert.equal(g.data.potions,72)
+ assert.ok(!Object.hasOwn(g.data,'chestPotions'))
 })
 
 test('a restauração guarda a jornada anterior e a próxima gravação automática a mantém',async t=>{

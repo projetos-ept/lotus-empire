@@ -4,11 +4,12 @@ import {rects} from './sprites.js'
 import {frames} from './frames.js'
 import {avir} from './avir.js'
 import {directional} from './directional.js'
+import {attackOffset,drawFacing,drawTrail} from './attack-view.js'
 import {mira} from './mira.js'
 import {chefes} from './chefes.js'
 import {floorTiles} from './tiles.js'
 import {extra} from './extra.js'
-import {drawArena} from './arenas.js'
+import {drawArena,drawMotes} from './arenas.js'
 import {pixelRatio,resolution} from './display.js'
 
 const tau=Math.PI*2
@@ -102,6 +103,8 @@ export function createView(canvas,g){
  let economy=resolution()
  let w,h,dpi,camX=0,camY=0,zoom=1,time=0,old=-1,bossSkin
  const fx=[]
+ const view={}
+ const [gateX,gateY]=project(anchor.gate)
  function resize(){
   w=innerWidth;h=innerHeight;dpi=pixelRatio(devicePixelRatio,economy)
   canvas.width=w*dpi;canvas.height=h*dpi;old=-1
@@ -114,6 +117,11 @@ export function createView(canvas,g){
   const u=clamp(x-w/zoom*.50,0,1536-w/zoom),v=clamp(y-h/zoom*.54,0,1024-h/zoom)
   const a=g.data.zone!==old?1:1-Math.exp(-8*dt)
   camX+=(u-camX)*a;camY+=(v-camY)*a;old=g.data.zone
+  // Limites em coordenadas da pintura, com dois pixels físicos de folga
+  // para a suavização. Compartilhados pelo portal e pelas luzes.
+  const pad=2/(dpi*zoom)
+  view.left=camX-pad;view.right=camX+w/zoom+pad
+  view.top=camY-pad;view.bottom=camY+h/zoom+pad
  }
  function text(str,x,y,color='#fff3d0',size=15){
   c.font='bold '+size+'px "Segoe UI",sans-serif';c.lineWidth=3.5;c.lineJoin='round';c.textAlign='center'
@@ -175,8 +183,8 @@ export function createView(canvas,g){
   c.restore()
  }
  function moonGate(open){
-  const [x,y]=project(anchor.gate),rim=open?'#fff4bd':'#cbb2ff',tone=open?'#6dfcff':'#a65dff'
-  c.save();c.translate(x,y-98)
+  const rim=open?'#fff4bd':'#cbb2ff',tone=open?'#6dfcff':'#a65dff'
+  c.save();c.translate(gateX,gateY-98)
   ellipse(0,95,65,tone+'50',rim,2)
   light(0,0,122+Math.sin(time*3)*6,tone+(open?'c4':'77'))
   c.beginPath();c.ellipse(0,0,60,89,0,0,tau)
@@ -220,9 +228,20 @@ export function createView(canvas,g){
   c.fillStyle=color+'54';c.fill();c.lineWidth=1.6;c.strokeStyle=color;c.stroke()
   c.restore()
  }
- function drawFx(){
+ function drawShots(behind){
+  for(const s of g.shots){
+   const [ox,oy]=project(s.origin),[tx,ty]=project(s.goal.pos)
+   const dx=tx-ox,dy=ty-oy
+   if((dy<-.01)!==behind)continue
+   const t=1-s.life/s.total,x=ox+dx*t,y=oy+dy*t-49
+   light(x,y,28,g.hero.color);light(x,y,11,'#ffffff')
+   drawTrail(c,g.data.hero,x,y,dx,dy,g.hero.color)
+  }
+ }
+ function drawFx(behind=false){
   for(let i=fx.length-1;i>=0;i--){
    let {x,y,k,n,life,start}=fx[i],f=(time-start)/life
+   if((k==='cast'&&n>=3&&n<=5)!==behind)continue
    if(f>1){fx.splice(i,1);continue}
    c.save();c.globalAlpha=Math.min(1,(1-f)*2.5)
    if(k==='tech'){
@@ -238,9 +257,9 @@ export function createView(canvas,g){
     text((k==='hurt'?'−':'')+n,x+15,y-100-61*f,k==='hit'?'#fff6bc':'#ff7768',24)
    }else if(k==='loot'||k==='extra')text(k==='extra'?n:'+'+n+' ouro',x-12,y-(k==='extra'?70:45)-42*f,'#ffe275',17)
    else if(k==='cast'&&n!=null){
-    c.translate(x,y-42)
+    c.translate(x,y-(behind?74:42))
     // O arco local é centrado em −0,5 rad. No meio do gesto, aponte para o alvo.
-    c.scale(1,.58);c.rotate((2-n)*tau/8-.5+f*2)
+    c.scale(1,.55);c.rotate((2-n)*tau/8-.5+f*2)
     c.beginPath();c.arc(0,0,88,-1.7,.7);c.arc(0,0,72,.7,-1.7,true)
     c.fillStyle='#fff2adce';c.shadowBlur=14;c.shadowColor='#ff6217';c.fill()
    }else if(k!=='cast'){
@@ -273,17 +292,27 @@ export function createView(canvas,g){
    c.restore()
   }
   let lift=walk?Math.abs(Math.sin(phase))*4:0
-  const theta=(m.dir||0)*Math.PI/4
-  const push=m.strike>0?Math.sin(m.strike*9)*12:0
-  x+=Math.sin(theta)*push;y+=Math.cos(theta)*push*.55
   const actor=foe?(m.actor||names[i-3]):isPlayer?heroActor(g.avatar):null
   const fallen=m.death||(isPlayer&&g.over?Math.max(.01,.78-(time-g.diedAt)):0)
   const phaseCol=fallen?7:m.flash>0?6:m.cast>.2?4:m.cast>0?5:m.strike>.16?4:m.strike>0?5:walk?[1,2,3,2][Math.floor(time*12)%4]:0
+  const feetX=x,feetY=y,theta=(m.dir||0)*Math.PI/4
+  const dragon=boss&&actor==='bicho4',attacking=phaseCol===4||phaseCol===5
+  if((isPlayer||dragon)&&attacking){
+   const [dx,dy]=attackOffset(actor,m.dir,phaseCol,m.cast||m.strike,m.cast>0)
+   x+=dx;y+=dy
+  }else if(foe&&!dragon&&m.strike>0){
+   const push=Math.sin(m.strike*9)*12
+   x+=Math.sin(theta)*push;y+=Math.cos(theta)*push*.55
+  }
   if(boss){
    // A campanha pode avançar durante a queda. Conserve a mesma cor até o fim.
    if(bossSkin?.owner!==m)bossSkin={owner:m,region:m.aspect,style:regalia[m.aspect],poses:new Map()}
-   if(!fallen)halo(x,y-lift,bossSkin)
+   // Deixe as asas à frente da aura do dragão na direção em que ele olha.
+   if(!fallen&&dragon)halo(feetX-Math.sin(theta)*22,feetY-lift-Math.cos(theta)*12,bossSkin)
+   else if(!fallen)halo(x,y-lift,bossSkin)
   }
+  // Golpes para o fundo da arena passam atrás da cabeça do herói.
+  if(isPlayer){drawShots(true);drawFx(true)}
   c.save()
   if(m.flash>.08)c.filter='brightness(1.65)'
   if(m.stun>0)text('✦ ✦',x,y-sz-32,'#ffd070',18)
@@ -317,6 +346,9 @@ export function createView(canvas,g){
    c.beginPath();c.arc(x,y-50,63,0,tau);c.fillStyle=col+'32';c.fill()
    c.strokeStyle=col;c.lineWidth=2.5;c.stroke()
   }
+  if(dragon||(isPlayer&&attacking)){
+   drawFacing(c,feetX,feetY,m.dir,dragon?bossSkin.style.light:g.hero.color,dragon,phaseCol===5)
+  }
   if(i===8)text('Abrir baú',x,y-sz-12,'#ffe992',21)
  }
  function things(){
@@ -340,8 +372,9 @@ export function createView(canvas,g){
   c.setTransform(dpi*zoom,0,0,dpi*zoom,-camX*dpi*zoom,-camY*dpi*zoom)
   drawArena(c,art,g,time)
   if(!g.over)g.diedAt=time
-  if(!g.data.zone){
-   bossSkin=null
+  if(!g.data.zone)bossSkin=null
+  // Inclua o texto do portal, que cresce no espaço do mapa com zoom baixo.
+  if(!g.data.zone&&view.right>=gateX-Math.max(150,125/zoom)&&view.top<=gateY+58){
    if(g.encounter.biome===4)moonGate(!g.enemies.length)
    else{
     light(1317,168,96+10*Math.sin(time*3),'#00ffd166')
@@ -377,16 +410,9 @@ export function createView(canvas,g){
    ellipse(x,y,55+j*4,color+'30',color,2)
    text(label+' '+Math.ceil(t)+'s',x,y-126-j++*20,color,16)
   }
-  for(let s of g.shots){
-   const [x,y]=project(s.origin.lerp(s.goal.pos,1-s.life/s.total))
-   light(x,y-49,28,g.hero.color);light(x,y-49,11,'#ffffff')
-  }
+  drawShots(false)
   drawFx()
-  for(let j=0;j<54;j++){
-   const x=(j*467+time*13)%1536,y=(j*131+1024-(time*(9+j%17))%1024)%1024
-   c.fillStyle='rgba(255,241,145,'+(.5+.44*Math.sin(time*2+j))+')'
-   c.beginPath();c.arc(x+Math.sin(j+time)*12,y,1+j%3*.55,0,tau);c.fill()
-  }
+  drawMotes(c,time,view)
  }
  return {draw,pointer,effect,get economy(){return economy},setEconomy(value){economy=value;resize();draw(0)}}
 }

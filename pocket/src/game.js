@@ -12,6 +12,10 @@ export const project = p => [768+(p.x-p.y)*.8, 520+(p.x+p.y)*.44]
 export const floor = (x,y)=>new Vector2((x-768)/1.6+(y-520)/.88,(y-520)/.88-(x-768)/1.6)
 export const direction=v=>(Math.round(Math.atan2(v.x-v.y,v.x+v.y)*4/Math.PI)+8)%8
 export const maxWaves=10
+// Somente o saque gratuito completa a reserva. A botica e o mercado
+// permitem estocar mais, e uma jornada antiga conserva o excedente.
+export const potionReserve=12
+const potionLoot=(s,amount)=>Math.min(amount,Math.max(0,potionReserve-s.potions))
 export const afflictions={poison:['Veneno','#a4fb4d',4],slow:['Lentidão','#74dbff',2.8],root:['Raízes','#ffbf40',1.45]}
 const db=(factory,options)=>{ class Record{}; factory(options)(Record); return new Record() }
 export const heroes=[
@@ -294,7 +298,7 @@ export class Game{
   if(gift)this.emit('gear',gift)
   for(let it of rollLoot({gold:m.coins,items:[{itemId:'potion',chance:m.type===6?100:28}]})){
    if(it.kind==='gold')s.gold+=it.amount
-   else {s.potions+=it.amount;this.emit('extra',m.pos,'+1 poção')}
+   else if(s.potions<potionReserve){s.potions+=potionLoot(s,it.amount);this.emit('extra',m.pos,'+1 poção')}
   }
   if(s.xp>=this.need){s.xp-=this.need;s.lvl++;this.life=this.max;this.mana=this.maxMana;this.emit('level',s.lvl)}
   this.emit('loot',m.pos,m.coins)
@@ -354,10 +358,16 @@ export class Game{
   const s=this.data
   if(a==='gate'&&!this.enemies.length&&!s.zone){s.dead=[];s.zone=1;this.load();this.emit('enter')}
   if(a==='monk'&&!s.zone)this.emit('shop')
-  if(a==='chest'&&!this.enemies.length&&s.zone&&!s.won){s.won=true;s.gold+=85;s.potions+=2;award(s);this.emit('save');this.emit('win')}
+  if(a==='chest'&&!this.enemies.length&&s.zone&&!s.won){
+   s.won=true;s.gold+=85
+   s.chestPotions=potionLoot(s,2)
+   s.potions+=s.chestPotions
+   award(s);this.emit('save');this.emit('win')
+  }
  }
  next(){
   if(!this.data.won)return
+  delete this.data.chestPotions
   this.data.diary.cycle=diaryRows()
   Object.assign(this.data,{zone:0,won:false,dead:[],wave:1,defeats:0,round:this.data.round+1});this.load()
  }

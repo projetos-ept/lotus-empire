@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { newCampaign, record, regions, report } from '../src/campaign.js'
+import { newCampaign, record, regions, report, contractSeconds } from '../src/campaign.js'
 
 function patio(c) {
   for (const type of [3,4,3,5,4]) assert.equal(record(c,0,type),false)
@@ -53,17 +53,32 @@ test('tempo, espécie de coleta, mínimo de feras e chefe final são requisitos 
 test('o relógio preserva o excedente e cada chefe conclui no máximo um contrato', () => {
   const c = newCampaign()
   patio(c);patio(c)
-  assert.equal(record(c,7261.25,6),false)
+  assert.equal(record(c,1261.25,6),false)
   assert.equal(record(c,0,6),true)
-  assert.equal(report(c).time,'2:01:01')
+  assert.equal(report(c).time,'0:21:01')
   assert.equal(c.index,1)
-  assert.equal(c.seconds,7261.25)
+  assert.equal(c.seconds,1261.25)
   for (let i=0;i<3;i++)patio(c)
   assert.equal(record(c,0,6),false)
   assert.equal(record(c,0,6),true)
   assert.equal(c.index,2)
-  assert.equal(c.seconds,7261.25)
-  assert.match(report(c).objective,/0:58:59/)
+  assert.equal(c.seconds,1261.25)
+  assert.match(report(c).objective,/0:23:59/)
+})
+
+test('os novos marcos dão acesso antecipado sem atrasar nenhuma jornada antiga', () => {
+  const schedule=Array.from({length:30},(_,i)=>contractSeconds(i)/60)
+  assert.deepEqual(schedule.slice(0,6),[5,20,45,80,125,180])
+  assert.deepEqual(schedule.filter((_,i)=>i%6===5),[180,570,960,1380,1800])
+  assert.ok(schedule.every((minutes,i)=>minutes>(schedule[i-1]||0)&&minutes<=60*(i+1)))
+  const c=newCampaign()
+  patio(c);patio(c)
+  record(c,299.99,6)
+  assert.equal(record(c,0,6),false)
+  assert.match(report(c).objective,/0:00:01/)
+  assert.equal(record(c,.01,6),true)
+  assert.equal(c.index,1)
+  assert.match(report(c).objective,/0:15:00/)
 })
 
 test('simulação de 30 horas, 30 contratos e cinco chefes regionais com salvamento', () => {
@@ -80,7 +95,7 @@ test('simulação de 30 horas, 30 contratos e cinco chefes regionais com salvame
       patio(c)
       assert.equal(record(c,0,6),false)
     }
-    assert.equal(record(c,3599.75,6),false)
+    assert.equal(record(c,contractSeconds(i)-c.seconds-.25,6),false)
     assert.equal(c.done,false)
     assert.equal(c.index,i)
     c=JSON.parse(JSON.stringify(c))

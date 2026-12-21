@@ -1,6 +1,14 @@
 # Lotus Empire — verificação da campanha
 
-**110 testes passaram na versão 0.2.0 de 21 de dezembro de 2026.** Mira atravessou as cinco regiões e concluiu os 30 contratos principais nos dois modos de caça. O simulador recarregou o salvamento ao fim de cada contrato principal. O relógio de atividade define a duração mínima da campanha. O jogador revisita os mesmos tipos de encontro para preencher o tempo de cada contrato.
+## Versão 0.3.0 · 21 de dezembro de 2026
+
+**118 testes automatizados passaram.** Os [resultados de dez campanhas e oito aberturas](RITMO.md) separam os dois modos de caça e as quatro classes. O primeiro contrato terminou entre 5min03s e 6min11s de atividade simulada. A repetição nas etapas longas e o baixo consumo de poções precisam de observação com pessoas. Os ensaios não incluem sessões em celulares físicos.
+
+- Em 30 contratos com Mira, sem pontos distribuídos, a rota de uma onda terminou em 30h00min08s e a de dez em 30h00min54s. Nas outras oito campanhas, com atributos, os 240 registros de contrato coincidiram na segunda execução.
+- As verificações de compatibilidade conservaram estoques acima de 12, armas e anel já refinados em jornadas antigas. A janela de recompensa contabiliza a quantidade de poções recebidas no baú.
+- Em uma comparação automatizada de 180 quadros do cenário no Chromium, as otimizações de portal e luzes douradas preservaram a imagem em cinco dimensões e dois modos. Em 960 quadros de 390 × 844, as chamadas para desenhar as luzes passaram de 51.840 a 16.997. Esse número mede somente as partículas.
+- O teste de sprites conferiu 1.278 recortes em 26 folhas. A conferência adicional de direção cobriu 128 quadros dos heróis e 24 do dragão. Alguns golpes ainda têm orientação lateral na arte de origem.
+- O Chromium sem rede passou pela capa, prólogo, salvamento, recuperação, cidades, troca de herói, resolução e epílogo. O combate final partiu de uma jornada de teste adiantada.
 
 ## Como reproduzir
 
@@ -12,7 +20,11 @@ node tools/simular-campanha.mjs 30
 node tools/simular-campanha.mjs 30 --ondas
 ```
 
-O primeiro comando executa a suíte de testes, incluindo uma hora de combate simulado. Os dois seguintes percorrem a campanha inteira, com uma onda ou dez ondas por ciclo. Para testar um trecho menor, substitua `30` por um número inteiro de horas entre 1 e 29. O resultado inclui o ciclo em que terminou cada contrato.
+O primeiro comando executa a suíte de testes, incluindo o primeiro contrato simulado. Os dois seguintes percorrem a campanha inteira, com uma onda ou dez ondas por ciclo. Para testar um trecho menor, substitua `30` por um número inteiro de contratos entre 1 e 29. O resultado inclui o ciclo em que terminou cada contrato. Para repetir a conferência da interface, rode `npm run build` e `node tools/verificar-interface.cjs` com Playwright instalado. As variáveis opcionais `PLAYWRIGHT_PATH` e `CHROMIUM_PATH` indicam o pacote e o executável.
+
+## Histórico até a versão 0.2.0
+
+Os ensaios abaixo descrevem a progressão anterior, com uma hora por contrato e todos os itens liberados no primeiro ciclo. A versão 0.2.0 passou em 110 testes. Os resultados atuais estão no início deste documento.
 
 ## Ensaio de longa duração
 

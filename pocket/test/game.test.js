@@ -435,6 +435,23 @@ test('o chefe concede ouro e poção garantida, sem repetir o saque', () => {
   assert.deepEqual(resumed.data, afterChest)
 })
 
+test('a reserva só limita saques gratuitos, inclusive depois da recarga',()=>{
+  for(const stock of [8,10,11,12,40]){
+    const g=new Game({zone:1,potions:stock})
+    g.hit(g.goal,g.goal.hp)
+    const afterBoss=stock<12?stock+1:stock
+    assert.equal(g.data.potions,afterBoss)
+    g.interact('chest')
+    const expected=Math.max(0,Math.min(2,12-afterBoss))
+    assert.equal(g.data.chestPotions,expected)
+    const resumed=new Game(structuredClone(g.data))
+    resumed.interact('chest')
+    assert.equal(resumed.data.potions,afterBoss+expected)
+    assert.ok(resumed.buy('potions'))
+    assert.equal(resumed.data.potions,afterBoss+expected+1)
+  }
+})
+
 test('o relógio da campanha pausa em repouso e os combates ativos salvam o tempo', () => {
   const {game, count} = session({dead: [0, 1, 2, 3, 4]})
   const c = game.data.campaign

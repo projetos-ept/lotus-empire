@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game, heroes } from '../src/game.js'
+import { newCampaign, contractSeconds } from '../src/campaign.js'
 import { bonus, equipped, families, findGear, gear, newBag, stones, total } from '../src/forge.js'
 
 function defeat(game, id) {
@@ -14,6 +15,10 @@ function finishRun(game) {
   game.interact('gate')
   defeat(game, 0)
   game.interact('chest')
+}
+
+function unlockedRegion(hero=0) {
+  return new Game({hero, campaign:{...newCampaign(), index:12, seconds:contractSeconds(11)}})
 }
 
 function unlocked(game) {
@@ -106,18 +111,34 @@ test('a campanha libera as 24 peças em cinco famílias para as quatro classes',
   assert.equal(rank.sun, 0)
   assert.equal(rank.ring, undefined)
   g.interact('chest')
+  checkWeapons(3)
+  assert.equal(rank.ring, undefined)
+  assert.deepEqual(gems, [5, 3, 4, 3, 4])
+  // Começa no final de cada região e conclui o último contrato no chefe.
+  for (const index of [5,11]) {
+    g.next()
+    Object.assign(g.data.campaign,{index,seconds:contractSeconds(index),kills:25,bosses:5,loot:[10,10,5],startKills:0,startBosses:0})
+    for (const m of [...g.enemies]) defeat(g,m.id)
+    g.interact('gate')
+    defeat(g,0)
+    assert.equal(g.data.campaign.index,index+1)
+    checkWeapons(index===5?3:4)
+    assert.equal(rank.ring,undefined)
+    g.interact('chest')
+    checkWeapons(4)
+    if(index===5) assert.equal(rank.ring,undefined)
+  }
   checkWeapons(4)
   assert.equal(rank.ring, 0)
   assert.equal(Object.keys(rank).length, 24)
   assert.deepEqual(unlocked(g), new Set(families))
-  assert.deepEqual(gems, [5, 3, 4, 3, 4])
   const after = structuredClone(g.data.bag)
   g.interact('chest')
   assert.deepEqual(g.data.bag, after)
 })
 
 test('Ravi e Maya compartilham manoplas refinadas, sem usar as armas das outras classes', () => {
-  const g = new Game({hero: 3})
+  const g = unlockedRegion(3)
   finishRun(g)
   assert.equal(g.changeGear('w34'), true)
   assert.equal(g.changeGear('w34', 0), true)
@@ -131,7 +152,7 @@ test('Ravi e Maya compartilham manoplas refinadas, sem usar as armas das outras 
 })
 
 test('trocar vida por ataque no amuleto só é permitido quando sobra pelo menos 1 HP', () => {
-  const g = new Game()
+  const g = unlockedRegion()
   finishRun(g)
   assert.equal(g.changeGear('sun'), true)
   g.hurt(g.max - 18)
@@ -144,7 +165,7 @@ test('trocar vida por ataque no amuleto só é permitido quando sobra pelo menos
 })
 
 test('as armas são individuais e os bônus de armadura e amuleto não se acumulam no mesmo espaço', () => {
-  const g = new Game()
+  const g = unlockedRegion()
   finishRun(g)
   const {atk, max} = g
   g.hurt(40)
@@ -172,7 +193,7 @@ test('as armas são individuais e os bônus de armadura e amuleto não se acumul
 })
 
 test('do +0 ao +12, cada refino consome uma pedra e o custo exato em ouro', () => {
-  const g = new Game()
+  const g = unlockedRegion()
   finishRun(g)
   assert.equal(g.changeGear('w04'), true)
   const {gold} = g.data

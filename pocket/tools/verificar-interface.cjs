@@ -6,7 +6,7 @@ const assert=require('node:assert/strict')
 const url=pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href
 const key='ambara.pocket.v1'
 async function run(){
- const browser=await chromium.launch({headless:true})
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined})
  try{
   const p=await browser.newPage({viewport:{width:1360,height:820},hasTouch:true})
   await p.context().setOffline(true)

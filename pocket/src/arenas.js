@@ -213,6 +213,24 @@ function weather(c,e,time,zone){
  c.fill();c.restore()
 }
 
+const whole={left:-Infinity,right:Infinity,top:-Infinity,bottom:Infinity}
+
+// As partículas douradas passam na frente dos personagens, inclusive no
+// primeiro campo. Uma só cor com opacidade variável evita analisar 54 cores CSS.
+export function drawMotes(c,time,view=whole){
+ const sway=12
+ c.save();c.fillStyle='#fff191'
+ for(let j=0;j<54;j++){
+  const x=(j*467+time*13)%W,r=1+j%3*.55
+  if(x<view.left-sway-r||x>view.right+sway+r)continue
+  const y=(j*131+H-(time*(9+j%17))%H)%H
+  if(y<view.top-r||y>view.bottom+r)continue
+  c.globalAlpha=.5+.44*Math.sin(time*2+j)
+  c.beginPath();c.arc(x+Math.sin(j+time)*sway,y,r,0,tau);c.fill()
+ }
+ c.restore()
+}
+
 // A pintura e os adereços ocupam um único canvas, reaproveitado em cada troca.
 let background,previous
 function samePaintings(art){

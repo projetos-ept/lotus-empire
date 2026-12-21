@@ -69,6 +69,15 @@ const contracts = [
 ]
 
 const hour = 3600
+// Marcos acumulados. A primeira pétala abre Saruni em 3 h. As demais
+// regiões levam 6 h 30, 6 h 30, 7 h e 7 h. Nenhum marco ficou mais tarde
+// que na versão de 1 h por contrato, inclusive nas jornadas em andamento.
+const firstRegionMinutes = [5, 20, 45, 80, 125, 180]
+export function contractSeconds(index) {
+  if (index < 6) return firstRegionMinutes[index] * 60
+  const later = index - 5
+  return (180 + Math.min(12, later) * 65 + Math.max(0, later - 12) * 70) * 60
+}
 const regionOf = index => Math.floor(index / 6)
 const lastIndex = contracts.length - 1
 export const contractName = index => contracts[index][0]
@@ -90,7 +99,7 @@ function status(c) {
   const kills = c.kills - c.startKills
   const bosses = c.bosses - c.startBosses
   const sets = Math.min(...recipe.map((number,i) => number ? Math.floor(c.loot[i] / number) : Infinity))
-  const remaining = Math.max(0, (c.index + 1) * hour - c.seconds)
+  const remaining = Math.max(0, contractSeconds(c.index) - c.seconds)
   const ready = remaining === 0 && sets >= target && kills >= neededKills && bosses >= neededBosses
   return {region, name, material, recipe, target, sets, remaining, kills, bosses, neededKills, neededBosses, ready}
 }

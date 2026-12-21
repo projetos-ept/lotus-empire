@@ -1,4 +1,4 @@
-import {regions,report} from './campaign.js'
+import {regions,report,clock,contractSeconds} from './campaign.js'
 import {arenaName,forms} from './encounters.js'
 import {towns,stock,buyTown,townQuest,takeQuest,unlocked} from './towns.js'
 import {chronicle, currentStory, lastPage, restored} from './lore.js'
@@ -69,14 +69,15 @@ export function world(g,ui,r){
  button(free?'Visitar '+place.name:'Complete o contrato '+(6*r)+' para visitar '+place.name,()=>open('town',r)).disabled=!free
  const journal=document.createElement('div')
  journal.className='journal'
- journal.innerHTML='<strong>'+(s.campaign.done?'O lótus floresceu':log.title)+'</strong><b>'+log.time+' / 30 h</b><progress value="'+(s.campaign.done?30:s.campaign.index)+'" max="30"></progress>'+log.objective.replace(regions[g.region].boss,g.bossName)
+ const index=s.campaign.index,limit=contractSeconds(index),start=index?contractSeconds(index-1):0
+ journal.innerHTML='<strong>'+(s.campaign.done?'O lótus floresceu':log.title)+'</strong><b>'+log.time+' / '+clock(limit)+'</b><progress aria-label="Tempo de atividade do contrato" value="'+Math.max(0,Math.min(limit,s.campaign.seconds)-start)+'" max="'+(limit-start)+'"></progress>'+log.objective.replace(regions[g.region].boss,g.bossName)
  content.append(journal)
  const clue=document.createElement('p')
  clue.textContent=currentStory(s.campaign)
  journal.append(clue)
  button('Crônicas do Império',()=>open('chronicle',lastPage(s.campaign)),'row')
  button(s.won?'Ver recompensa':'Seguir objetivo em '+regions[g.region].name,()=>{close();g.go(g.goal)},'row')
- para('Cada contrato exige mais uma hora acumulada de atividade e termina ao derrotar um chefe. Combate e exploração contam. Menus e abas em segundo plano pausam a jornada.')
+ para('Os primeiros contratos pedem 5, 20 e 45 minutos acumulados. O último exige 30 horas. Cumpra as metas e vença um chefe para avançar. Combate e exploração contam. Menus e abas em segundo plano pausam a jornada.')
 }
 export function town(g,ui,id,r){
  const {button,open,close,content,para,title,chime,msg}=ui,s=g.data
