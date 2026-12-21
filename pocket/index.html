@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><title>Lotus Empire</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#031923"><link rel="icon" href="data:,"></head>
+<body>
+<canvas id="scene" aria-label="Campo de batalha isométrico. Toque no chão para andar ou em uma criatura para atacar."></canvas>
+<div class="shade"></div>
+<div id="hud" inert>
+<button id="profile" aria-label="Heróis e atributos">
+ <span id="portrait"><b id="level">1</b></span>
+ <div class="vitals"><div class="name"><strong id="hero"></strong><small id="job"></small></div>
+ <div class="bar life"><div></div><span></span></div><div class="bar mana"><div></div><span></span></div><div class="bar xp"><div></div></div></div>
+</button>
+<div id="area"><small>LOTUS EMPIRE</small><strong id="zone">Pátio do Lótus</strong></div>
+<div id="top">
+<button id="coins" aria-label="Ouro e melhorias"><i></i><span></span></button>
+<button id="sound" class="circle" aria-label="Ativar som"></button>
+<button id="menu" class="circle" aria-label="Pausa e opções"><svg viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="3.6"/></svg></button>
+</div>
+<button id="quest" title="Seguir objetivo"><div class="sigil">✧</div><div><strong>O selo do lótus</strong><span id="task"></span></div><b id="progress"></b></button>
+<button id="hunt" title="Alternar caça contínua (F)" aria-pressed="false">Caça contínua</button>
+<div id="boss"><strong>O Vigia de Cobalto</strong><div class="bar life"><div></div><span></span></div></div>
+<div id="toast" role="status"></div>
+<div id="travel">
+<button id="map" class="circle" title="Mapa do mundo (M)" aria-label="Mapa do mundo"><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg></button>
+<button id="town" class="circle" title="Cidade (V)" aria-label="Cidade"><svg viewBox="0 0 24 24"><path d="M12 2v3M3 10q4-1 9-5 5 4 9 5zm0 5 4-5m10 0 4 5H3zm3 0v6m12-6v6m-8 0v-4h4v4M3 21h18"/></svg></button>
+</div>
+<button id="book" class="circle" title="Guia (H)" aria-label="Guia"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg></button>
+<div id="tray"></div>
+<button id="bag" aria-label="Mochila e melhorias" title="Mochila (B)"></button>
+</div>
+<div id="veil" hidden><section role="dialog" aria-modal="true" aria-labelledby="title"><button id="close" aria-label="Fechar">×</button><small id="overline"></small><h1 id="title"></h1><div id="content"></div></section></div>
+<main id="boot" aria-label="Lotus Empire">
+ <div class="cover-art" role="img" aria-label="Lotus Empire. Avir e Mira defendem o vale diante do Dragão do Eclipse."></div>
+ <div class="cover-actions">
+  <div id="arrival" role="status">Preparando o vale…</div>
+  <button id="play" disabled>Iniciar jornada</button>
+  <button id="read" disabled>Crônicas do Império</button>
+ </div>
+</main>
+<script type="module" src="./src/main.js"></script></body></html>

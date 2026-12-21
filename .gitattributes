@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+pocket/dist/** -text
+pocket/public/** -text
