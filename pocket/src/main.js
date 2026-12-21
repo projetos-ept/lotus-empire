@@ -9,16 +9,17 @@ import {town,world,readChronicle} from './world.js'
 import {lastPage,epilogue,currentStory} from './lore.js'
 import {diary} from './diary.js'
 import {attributes} from './stats.js'
-import {LocalStorageSaveStorageStrategy} from '@rpgjs/server'
+import {readSlot,replaceJourney,saveJourney,saveKey} from './storage.js'
+import {backups} from './backups.js'
+import {frameMeter,display} from './display.js'
 import {Vector2} from '@rpgjs/common'
 import {Game,heroes,maxWaves} from './game.js'
 import {loadArt,createView,frame,portrait,icon} from './render.js'
 import {inventory,jobsMenu,setArt} from './panel.js'
 
 const $=s=>document.querySelector(s)
-// O título mudou. A chave local continua a mesma para preservar as jornadas.
-const storage=new LocalStorageSaveStorageStrategy({key:'ambara.pocket.v1'})
 const keys=new Set()
+const meter=frameMeter()
 let g,view,modal='cover',muted=true,ctx,toastTimer,last=0,failed=false,protectedSave=false
 const msg=str=>{
  $('#toast').textContent=str;$('#toast').style.opacity=1
@@ -44,7 +45,7 @@ function emit(k,p,n){
    $('#town').classList.toggle('ready',ready>=0)
    $('#town').onclick=()=>open('town',ready>=0?ready:g.region)
   }
-  if(g&&!protectedSave)storage.save(null,0,JSON.stringify(g.data),{date:Date.now()}).catch(()=>{if(!failed)msg('Salvamento indisponível');failed=true})
+  if(g&&!protectedSave)saveJourney(g.data).then(()=>{failed=false}).catch(()=>{if(!failed)msg('Salvamento indisponível • Baixe uma cópia no menu');failed=true})
  }else if(k==='info')msg(p)
  else if(k==='gear'){msg('Mochila • '+p+' disponível')}
  else if(k==='level'){bindTray();msg('Nível '+p+' • +5 pontos de atributos (P)');chime(950,.5);if(p===3)open('jobs')}
@@ -111,6 +112,7 @@ function close(){
 }
 function showCover(resuming){
  const s=g.data
+ if(resuming&&$('#boot').hidden)emit('save')
  keys.clear();modal='cover';$('#veil').hidden=true;$('#hud').inert=true
  $('#boot').hidden=false;$('#boot').inert=false
  $('#play').textContent=resuming?'Continuar':'Iniciar jornada'
@@ -125,6 +127,15 @@ function showCover(resuming){
   if(s.won)open('win')
   else if(!resuming)msg('Nalin • Fale com Arun ou visite Leela na cidade (V)')
  }
+}
+async function restore(data){
+ await replaceJourney(data)
+ protectedSave=false;failed=false
+ g.data=data;g.pending=0
+ view.effect('enter')
+ g.load();bindTray();close()
+ if(data.won)open('win')
+ else msg('Jornada restaurada • '+tribes[g.avatar][1])
 }
 const panels={map:'Mapa do mundo',town:'Cidade',market:'Mercado',quests:'Missões',jobs:'2ª profissão',help:'Como jogar',heroes:'Escolha seu herói',bag:'Mochila e refino',shop:'Mestre Arun',win:'Caçada concluída',lost:'O vale chama',menu:'Jogo pausado',reset:'Apagar esta jornada?'}
 function open(id,r=g.region,npc=''){
@@ -141,6 +152,8 @@ function open(id,r=g.region,npc=''){
  }
  const ui={para,button,content,open,close,chime,msg,r,title:t=>set('#title',t)}
  if(id==='chronicle')readChronicle(g,ui,r,!$('#boot').hidden)
+ else if(id==='display')display(ui,view,meter,$('#scene'))
+ else if(id==='backups')backups(g,ui,restore,failed||protectedSave)
  else if(id==='diary'){ui.title('Diário de combate');diary(g,ui)}
  else if(id==='stats'){
   ui.title('Atributos')
@@ -151,9 +164,11 @@ function open(id,r=g.region,npc=''){
  else if(id==='jobs')jobsMenu(g,ui)
  else if(id==='menu'){
   button('Continuar',close)
+  button('Salvamento local',()=>open('backups'),'row')
   button('Mapa e contratos',()=>open('map'),'row')
   button('Crônicas do Império',()=>open('chronicle',lastPage(s.campaign)),'row')
   button('Diário de combate',()=>open('diary'),'row')
+  button('Desempenho',()=>open('display'),'row')
   button('Visitar a cidade',()=>open('town'),'row')
   button('Heróis e atributos',()=>open('heroes'),'row')
   button('Distribuir pontos',()=>open('stats'),'row')
@@ -162,10 +177,14 @@ function open(id,r=g.region,npc=''){
   if(s.won)button('Próximo ciclo',()=>open('win'),'row')
   button('Voltar à capa',()=>showCover(true),'row')
   button('Reiniciar jornada',()=>open('reset'),'row')
-  para(protectedSave?'O salvamento anterior está protegido. Para substituí-lo, reinicie a jornada.':failed?'O navegador não permitiu salvar.':'Progresso salvo neste navegador após vitórias, compras e trocas de área. A vida volta ao recarregar.')
+  para(protectedSave?'O salvamento anterior está protegido. Para substituí-lo, importe uma cópia ou reinicie a jornada.':failed?'O navegador não permitiu salvar. Baixe uma cópia em Salvamento local.':'Progresso salvo neste navegador após vitórias, compras e trocas de área. A vida volta ao recarregar.')
  }else if(id==='reset'){
-  para('O nível, o ouro e as melhorias serão zerados neste navegador.')
-  button('Manter progresso',close);button('Começar de novo',()=>{protectedSave=false;g.data=new Game().data;g.load();bindTray();close()},'row')
+  para('O nível, o ouro e as melhorias serão zerados. O jogo guarda uma única jornada anterior neste navegador.')
+  button('Manter progresso',close)
+  button('Começar de novo',async()=>{
+   try{await restore(new Game().data)}
+   catch{para('Não foi possível salvar. A jornada atual foi mantida.')}
+  },'row')
  }else if(id==='heroes'){
   para('Nível '+s.lvl+' • '+s.xp+' / '+g.need+' experiência • '+g.atk+' ataque')
   const actions=document.createElement('div');actions.className='stat-tools';content.append(actions)
@@ -229,7 +248,7 @@ function open(id,r=g.region,npc=''){
   para('F ativa a caça contínua. Você ataca até dez ondas, com uma fera de elite por grupo a partir da segunda. Cada onda extra recupera 18% de vida e 20 de energia. Use suas técnicas e poções. Mover-se manualmente encerra a sequência. O portal leva ao chefe.')
   para('A fase muda após cada vitória ou após dez derrotas. Os biomas se alternam dentro da região atual. A caça de escaravelhos vale como javalis, escorpiões como najas e corujas como tigres. A família indica qual material a missão recebe.')
   para('Pressione P ou abra o retrato e escolha Atributos. Distribua cinco pontos por nível. Confira a prévia antes de confirmar.')
-  para('L abre as Crônicas do Império. J mostra o Diário de combate por herói. Os dois ficam no menu de pausa.')
+  para('L abre as Crônicas do Império. J mostra o Diário de combate por herói. Use G ou Salvamento local na pausa para baixar ou importar uma cópia da jornada.')
   button('Entendi',close)
  }
  $('#veil section').scrollTop=0
@@ -242,6 +261,7 @@ function dir(){
  if(x||y)return new Vector2(x+y,y-x).normalize()
 }
 function bind(){
+ addEventListener('resize',()=>meter.reset())
  $('#hunt').onclick=()=>g.toggleHunt()
  $('#map').onclick=()=>open('map');$('#town').onclick=()=>open('town')
  $('#profile').onclick=()=>open('heroes');$('#menu').onclick=()=>open('menu');$('#quest').onclick=()=>g.go(g.goal)
@@ -262,6 +282,7 @@ function bind(){
   if(k==='p'&&!e.repeat){open('stats');return}
   if(k==='l'&&!e.repeat){open('chronicle',lastPage(g.data.campaign));return}
   if(k==='j'&&!e.repeat){open('diary');return}
+  if(k==='g'&&!e.repeat){open('backups');return}
   if([' ','arrowright','arrowup','arrowdown','arrowleft'].includes(k))e.preventDefault()
   keys.add(k)
   if(e.repeat)return
@@ -275,19 +296,14 @@ function bind(){
 }
 function loop(t){
  const dt=Math.max(0,Math.min(.12,(t-last)/1000));last=t
- if(!modal&&!document.hidden){g.step(dt,dir());view.draw(dt);hud()}
+ if(!modal&&!document.hidden){meter.frame(t);g.step(dt,dir());view.draw(dt);hud()}
+ else meter.pause()
  requestAnimationFrame(loop)
 }
 async function start(){
  let save
- try{
-  const slot=await storage.get(null,0)
-  if(slot){
-   const data=JSON.parse(slot.snapshot)
-   if(!data||!Number.isInteger(data.hero)||!Number.isInteger(data.lvl))throw new Error('Jornada inválida')
-   save=data
-  }
- }catch{protectedSave=true}
+ try{save=readSlot(localStorage.getItem(saveKey))??undefined}
+ catch{protectedSave=true}
  await loadArt()
  try{g=new Game(save,emit)}catch(error){
   if(!save)throw error

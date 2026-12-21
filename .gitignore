@@ -16,6 +16,10 @@
 !/pocket/public/
 !/pocket/dist/
 !/pocket/TESTES.md
+!/pocket/RITMO.md
+!/pocket/ARTE.md
+!/pocket/ARTE-2.md
+!/pocket/CAPAS.md
 !/pocket/previas/
 /pocket/previas/*
 !/pocket/previas/capa.jpg
@@ -23,6 +27,8 @@
 !/pocket/previas/diario.jpg
 !/pocket/previas/prologo.jpg
 !/pocket/previas/epilogo.jpg
+!/pocket/previas/salvamento.jpg
+!/pocket/previas/restaurar.jpg
 .env*
 *.log
 *.zip

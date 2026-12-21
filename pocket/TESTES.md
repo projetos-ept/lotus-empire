@@ -1,6 +1,6 @@
 # Lotus Empire — verificação da campanha
 
-**102 testes passaram na versão de 21 de dezembro de 2026.** Mira atravessou as cinco regiões e concluiu os 30 contratos principais nos dois modos de caça. O simulador recarregou o salvamento ao fim de cada contrato principal. O relógio de atividade define a duração mínima da campanha. O jogador revisita os mesmos tipos de encontro para preencher o tempo de cada contrato.
+**110 testes passaram na versão 0.2.0 de 21 de dezembro de 2026.** Mira atravessou as cinco regiões e concluiu os 30 contratos principais nos dois modos de caça. O simulador recarregou o salvamento ao fim de cada contrato principal. O relógio de atividade define a duração mínima da campanha. O jogador revisita os mesmos tipos de encontro para preencher o tempo de cada contrato.
 
 ## Como reproduzir
 
@@ -144,7 +144,7 @@ Ao simular um salvamento de nível 547, a medição inicial apontou uma sobrepos
 1. O primeiro contrato exige dez feras, incluindo quatro da família dos javalis, e dois chefes. Os abates ficam prontos em dois ciclos normais. A maior parte do tempo restante é dedicada à repetição. Vale alternar tarefas dentro de cada hora e medir a satisfação de jogadores em sessões curtas.
 2. A rota de uma onda terminou com mais de 20 mil poções. Convém medir o consumo com jogadores antes de ajustar os prêmios garantidos ou permitir a troca do excedente por materiais.
 3. A simulação mede tempo do jogo e progresso lógico. A duração de menus, leitura, falhas humanas e desempenho gráfico de uma sessão real de 30 horas ficam fora do ensaio. O teste de navegador usou janelas redimensionadas em um computador. Ainda cabe validar gestos em aparelhos físicos e persistência em diferentes navegadores.
-4. A conferência atual abrange 894 recortes em 20 folhas. O teste geométrico não avalia fluidez nem garante que cada pose esteja voltada para a direção certa.
+4. A conferência atual abrange 1.278 recortes em 26 folhas. O teste geométrico não avalia fluidez nem garante que cada pose esteja voltada para a direção certa.
 
 ## Lotus Empire · Verificações da segunda entrega
 
@@ -163,3 +163,13 @@ A automação abriu diretamente o HTML da distribuição e verificou as duas cap
 Uma jornada sintética com a estrutura anterior ao diário preservou seus dados na retomada. O teste visitou as cinco cidades e concluiu o confronto final com o tempo e as coletas já adiantados. O epílogo apareceu no baú e nas crônicas. Uma segunda amostra, com JSON inválido dentro do campo de salvamento, permaneceu intacta depois de iniciar uma partida temporária e recarregar. A primeira execução tentou acionar o objetivo enquanto um painel estava aberto. A execução corrigida aguardou a derrota do chefe antes de abrir o baú e passou sem erro de página.
 
 [Capa em computador](previas/capa.jpg) · [Capa em celular](previas/capa-celular.jpg) · [Prólogo](previas/prologo.jpg) · [Diário](previas/diario.jpg) · [Epílogo com progresso simulado](previas/epilogo.jpg)
+
+## Versão 0.2.0 · Armazenamento, arte e desempenho
+
+Na pasta `pocket`, use `node --test --test-reporter=spec`. A versão anterior tinha 102 testes. A suíte atual inclui mais seis [testes de armazenamento](test/storage.test.js) e dois [testes de resolução e amostragem](test/display.test.js). O teste de sprites passou a cobrir os oito heróis, as direções, os cinco estágios em repouso e trocas de personagem durante a decodificação da imagem.
+
+- **Armazenamento local** · Em perfil temporário com a rede desligada, a automação baixou uma [cópia](previas/salvamento.jpg), recusou um arquivo inválido e permitiu cancelar a [restauração](previas/restaurar.jpg). Depois importou a jornada de Avir e recuperou a de Tara. JSON externo ilegível e dados internos inválidos foram preservados nos casos testados. Uma falha de quota simulada manteve intactas a jornada e a reserva anterior.
+- **Compatibilidade** · Em uma checagem complementar, a automação abriu o ZIP 0.1.0 extraído, escolheu Mira, distribuiu um ponto em Nervo e outro em Coração e derrotou uma fera. O valor integral do armazenamento foi levado ao perfil de teste da 0.2.0. O conteúdo da jornada coincidiu antes de continuar, após a entrada no campo e depois da recarga. Trocar de pasta ou dispositivo não transfere automaticamente o progresso.
+- **Imagens** · Com ImageMagick 7 instalado, `node tools/collect-directional.cjs --check` confirmou os 384 recortes novos e `node tools/check-sprites.mjs` conferiu os 1.278 recortes das 26 folhas. As seis folhas foram carregadas no navegador desconectado ao selecionar os respectivos heróis.
+- **Modo econômico** · No Chromium com janela de 390 × 844 e densidade 2×, o campo passou de 780 × 1.688 para 390 × 844 pixels internos, mantendo as dimensões em CSS. A preferência persistiu após recarregar e a resolução voltou à original ao desativá-la. A redução de 75% dos pixels nesse cenário não é uma medida de ganho de quadros por segundo.
+- **Ritmo** · [Oito simulações e roteiro para partidas humanas](RITMO.md). O requisito de 30 horas e a economia permanecem iguais. A execução automatizada em tela emulada não valida o desempenho de um aparelho físico.

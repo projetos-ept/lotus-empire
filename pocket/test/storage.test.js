@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {Game} from '../src/game.js'
+import {combatTick} from '../tools/simular-campanha.mjs'
+import {makeBackup,readBackup,saveKey,readSlot,saveJourney,previousKey,replaceJourney,maxFileSize} from '../src/storage.js'
+
+function memory(t){
+ const data=new Map()
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+  getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)
+ }})
+ t.after(()=>delete globalThis.localStorage)
+ return data
+}
+
+test('a chave antiga lê as oito Casas e a cópia conserva as duas áreas, o baú e o diário',async t=>{
+ const entries=memory(t)
+ assert.equal(saveKey,'ambara.pocket.v1')
+ for(let i=0;i<8;i++){
+  const g=new Game({hero:i%4,alt:i>=4,lvl:5,boost:6})
+  g.specialize(i%2)
+  g.applyStats([2,5,7,8])
+  const stages=new Set()
+  for(let step=0;step<3600&&!g.data.won;step++){
+   combatTick(g)
+   const stage=g.data.won?'baú':g.data.zone?'chefe':'campo'
+   if(!stages.has(stage)){
+    stages.add(stage)
+    await saveJourney(g.data)
+    assert.deepEqual(readSlot(entries.get(saveKey)),g.data)
+    assert.deepEqual(readBackup(makeBackup(g.data)),g.data)
+   }
+  }
+  assert.equal(stages.size,3)
+ }
+})
+
+test('lista externa danificada, partida incompleta ou texto inválido nunca viram um slot vazio',()=>{
+ assert.equal(readSlot(null),null)
+ assert.equal(readSlot('[]'),null)
+ assert.equal(readSlot('[null]'),null)
+ for(const raw of ['','{}','null','[true]','[{}]','[{"snapshot":"{}"}]','[{"snapshot":"{"}]'])assert.throws(()=>readSlot(raw))
+ const old=new Game({hero:3,gold:173}).data
+ delete old.diary
+ delete old.attributes
+ const result=readSlot(JSON.stringify([{snapshot:JSON.stringify(old)}]))
+ assert.equal(result.gold,173)
+ assert.ok(result.attributes.every(row=>row.every(v=>v===0)))
+ assert.ok(result.diary.total.every(row=>row.seconds===0))
+})
+
+test('o arquivo portátil rejeita versões, formas e tipos impróprios antes de alterar a partida',()=>{
+ const text=makeBackup(new Game().data)
+ for(const bad of ['','[]','null','{',text+' '.repeat(maxFileSize)])assert.throws(()=>readBackup(bad))
+ for(const change of [
+  p=>p.version=2,p=>p.game='outro',p=>p.data.hero=4,p=>p.data.lvl=0,
+  p=>p.data.alt='false',p=>p.data.zone=7,p=>p.data.wave=11,p=>p.data.dead=[0,0],
+  p=>p.data.jobs[1]='x',p=>p.data.attributes[1][1]=6,p=>p.data.campaign.index=30,
+  p=>p.data.campaign.seconds=-1,p=>p.data.campaign.loot=[1],p=>p.data.towns[0].kills[2]='x',
+  p=>p.data.bag.rank.w00=13,p=>p.data.bag.equipped.weapon1='w00',p=>p.data.bag.gems[0]=-1,
+  p=>delete p.data.diary,p=>p.data.diary.total[1].seconds=-1,p=>p.data.diary.cycle[3].potions=123,
+  p=>p.data.campaign.startKills=1,p=>p.data.campaign.startBosses=10
+ ]){
+  const packet=JSON.parse(text)
+  change(packet)
+  assert.throws(()=>readBackup(JSON.stringify(packet)))
+ }
+})
+
+test('a restauração guarda a jornada anterior e a próxima gravação automática a mantém',async t=>{
+ const entries=memory(t)
+ const first=new Game({hero:1,gold:123}).data,second=new Game({alt:true}).data
+ await saveJourney(first)
+ await replaceJourney(second)
+ assert.deepEqual(readSlot(entries.get(previousKey)),first)
+ assert.deepEqual(readSlot(entries.get(saveKey)),second)
+ second.potions=9
+ await saveJourney(second)
+ assert.deepEqual(readSlot(entries.get(previousKey)),first)
+ await replaceJourney(readSlot(entries.get(previousKey)))
+ assert.deepEqual(readSlot(entries.get(saveKey)),first)
+ assert.deepEqual(readSlot(entries.get(previousKey)),second)
+})
+
+test('se faltar espaço para a cópia, o slot original não muda',async t=>{
+ const entries=memory(t)
+ const first=new Game({hero:1,gold:123}).data
+ await saveJourney(first)
+ localStorage.setItem=()=>{throw new Error('quota')}
+ await assert.rejects(replaceJourney(new Game().data),/quota/)
+ assert.deepEqual(readSlot(entries.get(saveKey)),first)
+})
+
+test('falha ao gravar a nova partida preserva também o estado anterior da cópia de segurança',async t=>{
+ const entries=memory(t)
+ await saveJourney(new Game({hero:2}).data)
+ localStorage.setItem=(k,v)=>{
+  if(k===saveKey)throw new Error('quota')
+  entries.set(k,v)
+ }
+ for(const exists of [false,true]){
+  if(exists)entries.set(previousKey,JSON.stringify([{snapshot:JSON.stringify(new Game({hero:3}).data)}]))
+  const before=new Map(entries)
+  await assert.rejects(replaceJourney(new Game().data),/quota/)
+  assert.deepEqual(entries,before)
+ }
+})

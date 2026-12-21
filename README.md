@@ -12,11 +12,21 @@ Há sete dias, o rio de Nalin corre ao contrário. Siga a pista deixada pelo sin
 2. Abra o `index.html` dessa pasta no Chrome ou Edge. Os arquivos de arte e o código estão incluídos.
 3. Escolha **Ler prólogo** ou **Iniciar jornada**. Visite Leela com **V**, aceite o pedido e volte após derrotar dois javalis.
 
-O progresso fica no `localStorage` do navegador, sob a chave `ambara.pocket.v1`, preservada desde a versão Âmbara Pocket. Use o mesmo perfil, navegador e endereço para continuar. Abrir em outra pasta, mudar de domínio, usar uma janela privada ou apagar os dados do navegador pode tornar a jornada indisponível. Os dados da partida ficam no dispositivo. Não há sincronização com o GitHub.
+## Guardar ou transferir uma jornada
+
+O progresso fica no `localStorage` do navegador, sob a chave `ambara.pocket.v1`, preservada desde a versão Âmbara Pocket. Use o mesmo perfil, navegador e endereço para continuar. Não há sincronização com o GitHub.
+
+1. Na partida, use **G** ou **Pausa → Salvamento local → Baixar cópia da jornada**. Guarde o arquivo JSON antes de trocar de pasta, perfil ou aparelho.
+2. Na outra instalação, entre no campo e abra **Salvamento local → Importar arquivo JSON**. Confira o herói, nível, ciclo e tempo antes de confirmar. A posição e a vida voltam ao início da área.
+3. **Recuperar jornada anterior** permite desfazer a última substituição de uma jornada válida. Esta reserva também é local e pode desaparecer ao limpar os dados do navegador.
+
+Quem vem da versão 0.1.0 deve primeiro abrir a versão nova no mesmo endereço da antiga, preservando a pasta e o perfil. Assim o navegador pode localizar a jornada antes de exportá-la.
 
 ## Como jogar
 
 RPG isométrico de ação para uma pessoa, com oito heróis de quatro classes, oito especializações, cinco cidades e 30 contratos. Cada contrato exige mais uma hora acumulada de atividade e termina ao derrotar um chefe após cumprir os objetivos. As campanhas de 30 horas foram simuladas. A duração e a dificuldade ainda precisam de avaliação com jogadores.
+
+Na versão **0.2.0**, os oito heróis têm animações em oito direções. As novas folhas de Iri, Ravi, Tara, Dev, Surya e Maya são carregadas uma de cada vez, de acordo com o herói ativo. O [caderno de arte](pocket/ARTE.md) reúne as folhas e suas limitações visuais.
 
 | Entrada | Ação |
 | --- | --- |
@@ -25,7 +35,10 @@ RPG isométrico de ação para uma pessoa, com oito heróis de quatro classes, o
 | C, P, B | Heróis e profissões, atributos, mochila e refino |
 | M, V, F | Mapa e contratos, cidades, caça contínua de até dez ondas |
 | L, J | Crônicas do Império e diário de combate por herói |
+| G | Baixar cópia, importar ou recuperar uma partida |
 | H, Esc | Guia, pausa ou fechar painel |
+
+Em telas de alta densidade, **Pausa → Desempenho → Usar modo econômico** reduz a resolução interna do campo. A preferência fica no dispositivo. O painel mostra a média dos quadros do navegador e o tempo de 95% dos intervalos da amostra recente. Veja o [roteiro de teste de ritmo e toque](pocket/RITMO.md).
 
 ## Desenvolvimento
 

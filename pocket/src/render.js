@@ -3,17 +3,45 @@ import {clamp} from '@rpgjs/common'
 import {rects} from './sprites.js'
 import {frames} from './frames.js'
 import {avir} from './avir.js'
+import {directional} from './directional.js'
 import {mira} from './mira.js'
 import {chefes} from './chefes.js'
 import {floorTiles} from './tiles.js'
 import {extra} from './extra.js'
 import {drawArena} from './arenas.js'
+import {pixelRatio,resolution} from './display.js'
 
 const tau=Math.PI*2
 const art={}
 // Essas folhas trazem a própria reação e queda, sem sequência em queda.png.
-const independent={avir,...extra}
-const heroSheets=['avir','mira']
+const independent={avir,...extra,...directional}
+const heroSheets=['avir','mira','iri','ravi','tara','dev','surya','maya']
+
+// Das seis folhas novas, mantenha só a do herói ativo. Durante a troca ou
+// em caso de erro, a folha de evolução já carregada mantém o herói visível.
+let selectedId,selectedImage
+function heroActor(avatar){
+ const id=heroSheets[avatar]
+ if(id!==selectedId){
+  if(selectedImage){
+   delete art[selectedId]
+   selectedImage.removeAttribute('src')
+   selectedImage=null
+  }
+  selectedId=id
+  if(directional[id]){
+   const image=new Image()
+   selectedImage=image
+   image.src='./'+id+'.png'
+   image.decode().then(()=>{
+    if(selectedImage===image)art[id]=image
+   },()=>{
+    if(selectedImage===image)console.warn('Não foi possível carregar a folha direcional de '+id+'.')
+   })
+  }
+ }
+ return art[id]?id:null
+}
 // O halo fica atrás do corpo. Os tons de alerta no chão ficam reservados ao combate.
 const regalia=[
  {light:'#60bfff',tone:'#367eff',filter:'saturate(1.25)',tips:9},
@@ -23,7 +51,7 @@ const regalia=[
  {light:'#ecd5ff',tone:'#b06cff',filter:'hue-rotate(68deg) saturate(.75)',tips:0}
 ]
 export async function loadArt(){
- await Promise.all(['vale','templo','atores','icones','tecnicas','pedras','armas','luvas','vfx0','vfx1','jade','sol','gelo',...Object.keys(frames),...Object.keys(independent)].map(async id=>{
+ await Promise.all(['vale','templo','atores','icones','tecnicas','pedras','armas','luvas','vfx0','vfx1','jade','sol','gelo','avir',...Object.keys(frames),...Object.keys(extra)].map(async id=>{
   const im=new Image();im.src='./'+id+'.png';await im.decode();art[id]=im
  }))
  document.documentElement.style.setProperty('--pic','url("'+art.icones.src+'")')
@@ -71,10 +99,11 @@ const spellXY=[
 export function icon(i){return [(i%3)*50,[0,47,99][Math.floor(i/3)]].join('% ')+'%'}
 export function createView(canvas,g){
  const c=canvas.getContext('2d',{alpha:false})
+ let economy=resolution()
  let w,h,dpi,camX=0,camY=0,zoom=1,time=0,old=-1,bossSkin
  const fx=[]
  function resize(){
-  w=innerWidth;h=innerHeight;dpi=Math.min(devicePixelRatio||1,2)
+  w=innerWidth;h=innerHeight;dpi=pixelRatio(devicePixelRatio,economy)
   canvas.width=w*dpi;canvas.height=h*dpi;old=-1
  }
  window.addEventListener('resize',resize);resize()
@@ -174,8 +203,8 @@ export function createView(canvas,g){
   if(k==='enter'){fx.length=0;return}
   if(!p||typeof p!=='object')return
   let [x,y]=project(p)
-  // Guarde a direção de Avir no golpe, mesmo se ele virar durante o efeito.
-  if(k==='cast'&&g.avatar===0)n=g.player.dir
+  // Guarde a direção do golpe de Avir ou Tara, mesmo se o herói virar depois.
+  if(k==='cast')n=g.data.hero===0?g.player.dir:null
   const life=({dash:.31,hit:.64,hurt:.68,cast:.22,loot:1.35,extra:1.3,wave:.5,heal:.72,smash:.38,tech:.66,burst:.38})[k]
   if(life)fx.push({x,y,k,n,life,start:time})
  }
@@ -208,14 +237,10 @@ export function createView(canvas,g){
     light(x,y-42,48*(1-f),k==='hit'?'#ffdc77':'#ff2755')
     text((k==='hurt'?'−':'')+n,x+15,y-100-61*f,k==='hit'?'#fff6bc':'#ff7768',24)
    }else if(k==='loot'||k==='extra')text(k==='extra'?n:'+'+n+' ouro',x-12,y-(k==='extra'?70:45)-42*f,'#ffe275',17)
-   else if(k==='cast'&&g.data.hero===0){
+   else if(k==='cast'&&n!=null){
     c.translate(x,y-42)
-    if(n!=null){
-     // O arco local é centrado em −0,5 rad. No meio do gesto, aponte para o alvo.
-     c.scale(1,.58);c.rotate((2-n)*tau/8-.5+f*2)
-    }else{
-     c.scale(g.player.facing,.58);c.rotate(-1.4+f*2)
-    }
+    // O arco local é centrado em −0,5 rad. No meio do gesto, aponte para o alvo.
+    c.scale(1,.58);c.rotate((2-n)*tau/8-.5+f*2)
     c.beginPath();c.arc(0,0,88,-1.7,.7);c.arc(0,0,72,.7,-1.7,true)
     c.fillStyle='#fff2adce';c.shadowBlur=14;c.shadowColor='#ff6217';c.fill()
    }else if(k!=='cast'){
@@ -251,7 +276,7 @@ export function createView(canvas,g){
   const theta=(m.dir||0)*Math.PI/4
   const push=m.strike>0?Math.sin(m.strike*9)*12:0
   x+=Math.sin(theta)*push;y+=Math.cos(theta)*push*.55
-  const actor=foe?(m.actor||names[i-3]):heroSheets[g.avatar]
+  const actor=foe?(m.actor||names[i-3]):isPlayer?heroActor(g.avatar):null
   const fallen=m.death||(isPlayer&&g.over?Math.max(.01,.78-(time-g.diedAt)):0)
   const phaseCol=fallen?7:m.flash>0?6:m.cast>.2?4:m.cast>0?5:m.strike>.16?4:m.strike>0?5:walk?[1,2,3,2][Math.floor(time*12)%4]:0
   if(boss){
@@ -363,5 +388,5 @@ export function createView(canvas,g){
    c.beginPath();c.arc(x+Math.sin(j+time)*12,y,1+j%3*.55,0,tau);c.fill()
   }
  }
- return {draw,pointer,effect}
+ return {draw,pointer,effect,get economy(){return economy},setEconomy(value){economy=value;resize();draw(0)}}
 }

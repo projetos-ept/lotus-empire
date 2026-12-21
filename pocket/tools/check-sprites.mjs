@@ -4,10 +4,11 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { avir } from '../src/avir.js'
+import { directional } from '../src/directional.js'
 import { frames } from '../src/frames.js'
 import { extra } from '../src/extra.js'
 
-const sheets = { avir, ...frames, ...extra }
+const sheets = { avir, ...frames, ...extra, ...directional }
 let total = 0
 for (const [id, rows] of Object.entries(sheets)) {
   const file = fileURLToPath(new URL('../public/' + id + '.png', import.meta.url))
