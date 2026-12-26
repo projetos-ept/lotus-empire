@@ -1,5 +1,5 @@
-const versao='lotus-empire-63bc3dfae12f'
-const arquivos=["index.html","lotus-09975fc800a0.js","lotus-empire-mobile.webp","lotus-empire.webp","vale.webp","atores.webp","icones.webp","tecnicas.webp"]
+const versao='lotus-empire-594edd4e1fa7'
+const arquivos=["index.html","lotus-d6c2b6588749.js","lotus-empire-mobile.webp","lotus-empire.webp","vale.webp","atores.webp","icones.webp","tecnicas.webp"]
 const dentro=rota=>new URL(rota,self.registration.scope).href
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(versao)
