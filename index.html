@@ -611,9 +611,9 @@ html[data-movimento=reduzido] *,html[data-movimento=reduzido] *::after,html[data
   #painel:has(.inventario) #cabeca{padding:8px 12px}
   #painel:has(.inventario) #titulo{font-size:1.32em}
   .inventario{gap:10px}
-  .inv-topo{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .inv-topo{grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5em),1fr));gap:8px}
   .inv-topo>div{grid-column:1/-1}
-  .inv-topo select{font-size:.96em;padding-inline:6px;width:8.5em;max-width:36vw}
+  .inv-topo select{font-size:.96em;padding-inline:6px;width:100%}
   .inv-busca{gap:7px;padding-left:9px}
   .inv-busca input{padding-right:4px;font-size:calc(16px * var(--escala,1))}
   .inventario .inv-mobile{display:flex;justify-content:center}
@@ -630,8 +630,11 @@ html[data-movimento=reduzido] *,html[data-movimento=reduzido] *::after,html[data
   .inventario .inv-aba{font-size:.95em;gap:5px;padding:7px}
 }
 @media(max-width:520px){
-  .inv-abas{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr));gap:4px}
+  .inv-abas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
   .inventario .inv-aba{padding:7px 2px;gap:3px;font-size:.9em}
+}
+@media(min-width:412px) and (max-width:520px){
+  .inv-abas{grid-template-columns:repeat(auto-fit,minmax(7.2em,1fr))}
 }
 html[data-contraste=alto] .inventario{--inv-a:#a7ffdc;--inv-b:#effffb;--inv-l:#acdbda}
 html[data-contraste=alto] .inventario :is(.inv-lista,.inv-ficha,.inv-tit,.inv-opcoes section){background:#01121a}
@@ -679,6 +682,6 @@ html[data-contraste=alto] .inventario .inv-aba span{color:#e3fffd}
 <div id="aviso" role="status" hidden></div>
 <input type="file" accept=".json,.save,application/json" id="arquivo" hidden>
 <script>setTimeout(function(){if(!window.lotusPronto){var p=document.getElementById('play');p.textContent='Tentar novamente';p.disabled=false;p.onclick=function(){location.replace('?reabrir='+Date.now())};document.getElementById('arrival').textContent='A carga demorou demais. Verifique sua conexão.'}},15000)</script>
-<script defer src="./lotus-0ecc3a870bd1.js"></script>
+<script defer src="./lotus-d269170f73ba.js"></script>
 </body></html>
 
