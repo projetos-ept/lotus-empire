@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041b23"><meta name="description" content="Recupere a memória de Lia e atravesse Shambala em um RPG isométrico solo. Salve sua jornada neste aparelho.">
 <title>Lotus Empire · Shambala</title>
 <link rel="icon" href="data:,">
@@ -360,6 +360,291 @@ details[open]>summary{margin-bottom:9px}
  .trilha .rota-pino{width:41px;height:41px;min-height:41px}
  .rota-pino span{width:28px;height:28px}
 }
+
+/* Leitura, alcance dos controles e preferências do aparelho. */
+:root{--escala:1;--texto:16px;--apoio:14px;--tamanho-hud:1}
+body{font-size:calc(var(--texto)*var(--escala))}
+#painel{width:min(580px,100%)}
+#conteudo{overflow-x:hidden;overflow-wrap:anywhere;scrollbar-gutter:stable}
+#conteudo :is(small,.muted),#aviso{font-size:calc(var(--apoio)*var(--escala))}
+#conteudo .historia{font-size:calc((var(--texto) + 3px)*var(--escala))}
+#conteudo h3{font-size:calc((var(--texto) + 3px)*var(--escala))}
+#conteudo button:not(.rota-pino),#conteudo select{min-height:44px}
+#conteudo input:not([type="radio"],[type="checkbox"]),#conteudo select{font-size:max(16px,1em)}
+#conteudo input[type=range]{width:100%;accent-color:var(--mar);padding:0}
+#conteudo .opcao{min-height:46px}
+#fechar{width:44px;height:44px}
+#titulo{font-size:calc(clamp(21px,5vw,29px)*var(--escala))}
+#titulo:focus{outline:none}
+#aviso{max-width:min(92vw,560px)}
+#identidade{font-size:calc(14px*var(--tamanho-hud))}
+.recurso b{font-size:calc(11px*var(--tamanho-hud));text-shadow:1px 1px 2px #000,-1px -1px 2px #132331}
+#missao{font-size:calc(15px*var(--tamanho-hud));min-width:0;overflow-wrap:anywhere}
+#missao span,.atalho,#inimigo div:first-child,#perigo,#saque{font-size:calc(14px*var(--tamanho-hud))}
+.atalho{font-size:calc(12px*var(--tamanho-hud));flex-shrink:0}
+#diario{border-left:1px solid #9c976269!important;min-width:44px;padding:6px 9px}
+#guia,#inimigo{background:linear-gradient(110deg,#031926fa,#0a2634f0)}
+#guia{overflow:hidden}
+#inimigo small{font-size:calc(12px*var(--tamanho-hud));white-space:nowrap}
+#perigo.seguro{background:#042822f5;color:#ccffed;border-color:#93ffe6}
+#perigo.seguro b{color:#9fffe2}
+#perigo.seguro i{background:var(--mar)}
+#controles button{font-size:calc(11px*var(--tamanho-hud))}
+#controles button small{font-size:calc(12px*var(--tamanho-hud));line-height:1.25;box-shadow:0 0 0 1px #d0c5967a}
+#controles button kbd{display:none}
+#controles button .legenda{background:#041619f7}
+#controles #habilidades button:only-child .legenda{width:max-content;max-width:95px;right:-4px}
+#controles #habilidades button:only-child{margin-right:3px}
+#controles button[data-acao=passo] .legenda{max-width:none;padding-inline:3px}
+#perigo{text-wrap:balance}
+#guia{max-width:calc(100% - 20px)}
+#treino{position:absolute;left:10px;top:calc(var(--alto) + 148px);max-width:min(90%,360px);border:1px solid var(--mar);background:#031924ed;color:#d9fff6;pointer-events:auto;display:flex;align-items:center;gap:6px;border-radius:10px;padding:7px 8px 7px 12px;font-size:calc(14px*var(--tamanho-hud))}
+#treino button{min-height:38px;min-width:38px;padding:0;border-radius:50%;color:var(--mar)}
+#hud .ensinar{outline:3px solid #8ef9d9!important;outline-offset:3px;box-shadow:0 0 20px #62ffedbb}
+.aprender{display:grid;gap:8px}
+.aprender .bloco{grid-template-columns:40px 1fr;align-items:center;gap:11px}
+.aprender .bloco b{display:block;color:var(--ouro)}
+.aprender small{display:block}
+.aprender .setas{font-size:26px;color:var(--mar);text-align:center}
+#conteudo .ajustes label:not(.opcao){display:grid;gap:5px;margin:3px 0}
+#conteudo .ajustes select{width:100%}
+#conteudo .ajustes input[type=checkbox]{width:22px;height:22px}
+#conteudo .ajustes{gap:10px}
+#conteudo .ajustes .opcao{gap:12px}
+#conteudo .ajustes output{color:var(--ouro)}
+#conteudo .resumo-farm{font-size:1em}
+#conteudo .rota-mapa{flex-shrink:0}
+#conteudo .cr-ficha button:not(.cr-classes button),#conteudo .cr-contas button{font-size:1em}
+#conteudo .cr-classes button{font-size:calc(clamp(11px,3.4vw,16px)*var(--escala))}
+#conteudo .cr-ficha :is(small,.muted){font-size:calc(clamp(12px,3.4vw,15px)*var(--escala))}
+@media (min-width:740px) and (min-height:600px){
+  :root{--texto:18px;--apoio:16px}
+  #painel{width:min(690px,100%);max-height:min(94dvh,1050px)}
+  #conteudo{padding:20px 24px 24px;gap:16px}
+  #cabeca{padding:15px 20px 13px 24px}
+  #conteudo .bloco{padding:16px;gap:10px}
+  #conteudo button:not(.rota-pino),#conteudo select{min-height:50px}
+  #menu-telas{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  #menu-telas button{gap:10px}
+  #menu-telas button span{scale:1.12}
+  #boot #read,#boot nav a{font-size:17px;min-height:44px}
+  #perigo{max-width:43%;right:16px;top:calc(var(--alto) + 92px)}
+  #inimigo{max-width:49%}
+  #identidade{font-size:calc(16px*var(--tamanho-hud));line-height:1.35}
+  #perigo,#inimigo div:first-child,#missao,#saque{font-size:calc(16px*var(--tamanho-hud))}
+  #missao span,#inimigo small{font-size:calc(15px*var(--tamanho-hud))}
+  #treino{top:calc(var(--alto) + 172px);font-size:calc(16px*var(--tamanho-hud))}
+}
+@media (min-width:900px) and (min-height:660px){
+  #topo{top:16px;left:17px;max-width:min(565px,65%);border-radius:43px 15px 15px 43px;gap:12px;padding:7px 9px 7px 7px}
+  #rosto{width:67px;height:67px}
+  #identidade{font-size:calc(18px*var(--tamanho-hud));line-height:24px}
+  #barras .recurso{height:17px;margin-bottom:3px}
+  #barras .xp{height:5px}
+  .recurso b{font-size:calc(14px*var(--tamanho-hud));line-height:17px}
+  #topo .atalho{width:62px;height:62px;font-size:calc(15px*var(--tamanho-hud));gap:5px}
+  #topo .atalho :is(svg,span:first-child:not(:last-child)){scale:1.18}
+  #guia,#inimigo{top:114px;left:18px;min-width:303px;max-width:50%;border-radius:6px 13px 13px 6px}
+  #guia button{min-height:62px}
+  #missao{padding:9px 14px;flex:1;gap:4px}
+  #missao::after{content:"Ir ao objetivo  ›";color:#8df6d7;font-size:.84em}
+  #missao,#inimigo div:first-child,#perigo{font-size:calc(18px*var(--tamanho-hud))}
+  #missao span,#inimigo small{font-size:calc(16px*var(--tamanho-hud))}
+  #inimigo{padding:10px 13px}
+  #inimigo .recurso{height:10px;margin-top:6px}
+  #diario{font-size:34px;width:56px}
+  #perigo{top:20px;right:18px;max-width:31%;min-width:min(30%,310px);padding:12px}
+  #treino{left:18px;top:218px}
+  #treino:has(+ #inimigo:not([hidden])){top:189px}
+  #controles{--botao:76px;bottom:19px}
+  #controles button{font-size:calc(15px*var(--tamanho-hud))}
+  #controles button .legenda{padding:3px 6px;bottom:-9px}
+  #controles button small{font-size:calc(15px*var(--tamanho-hud));min-width:24px;padding-inline:4px;top:-4px}
+  #controles button .cd{font-size:22px}
+  #controles button[data-acao="base"]{width:94px;height:94px}
+  #controles #habilidades button{width:72px;height:72px}
+  #controles #faixa button{width:62px;height:62px}
+  #controles #atalhos button[data-cmd]{width:64px;height:64px}
+  #controles #atalhos button[data-cmd="parar"]{width:auto;min-width:90px}
+  #controles #atalhos button[data-cmd="parar"] .legenda{font-size:15px}
+  #controles button span:not(.legenda){scale:1.27}
+  #habilidades,#atalhos{right:28px;gap:17px}
+  #habilidades{bottom:133px}
+  #faixa{left:30px;bottom:171px;gap:12px}
+  #direcional{left:30px;width:139px}
+  #saque,#contexto{bottom:54px;max-width:40%;font-size:calc(17px*var(--tamanho-hud))}
+  #contexto{min-height:50px}
+}
+@media (min-width:900px) and (min-height:660px) and (pointer:fine){
+  #controles button kbd{display:block;position:absolute;top:-9px;left:-5px;padding:2px 6px;min-width:22px;border-radius:6px;background:#041622f2;border:1px solid #658a8b;color:#dfefee;font:600 13px/1.2 "Segoe UI",sans-serif}
+}
+@media (max-width:379px){
+  #identidade{font-size:13px}
+  #conteudo{scrollbar-gutter:auto}
+  #missao span,#inimigo div:first-child,#perigo{font-size:calc(13px*var(--tamanho-hud))}
+  #conteudo :is(small,.muted){font-size:calc(13px*var(--escala))}
+  #conteudo .grade{gap:6px}
+  #conteudo .grade button{padding-inline:7px}
+  #cabeca{padding:8px 12px}
+  #controles #habilidades button{width:43px;height:43px}
+  #controles #faixa button,#controles #atalhos button[data-cmd]{width:44px;height:44px}
+}
+@media (orientation:landscape) and (max-height:480px){
+  #treino{top:117px;font-size:13px;max-width:50%;left:8px}
+  #treino button{min-width:32px;min-height:32px}
+  #guia button,#inimigo{min-height:36px}
+  #missao,#missao span,#perigo{font-size:12px}
+  #painel{width:min(100%,720px)}
+  #cabeca{padding:5px 10px}
+  #titulo{font-size:20px}
+  #conteudo{padding:10px 14px;gap:9px}
+}
+html[data-contraste=alto]{--ouro:#ffe387;--mar:#96ffdf;--frio:#effffb;--letra:#fff;--linha:#ffd581}
+html[data-contraste=alto] :is(#painel,#guia,#inimigo,#topo,#aviso,#saque,#conteudo .bloco,#treino){background:#010e16;border-color:#fff1bb;color:white}
+html[data-contraste=alto] :is(button,select,input):not(.ouro,.rota-pino){background:#032533;border-color:#edfdf6;color:#fff}
+html[data-contraste=alto] #hud .legenda{color:white;background:#000}
+html[data-contraste=alto] #perigo{border-width:2px;background:#3c0510;color:white}
+html[data-contraste=alto] #perigo.seguro{background:#003327}
+html[data-contraste=alto] button:disabled{opacity:.77}
+html[data-movimento=reduzido] *,html[data-movimento=reduzido] *::after,html[data-movimento=reduzido] *::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+
+/* Bolsa e baú partilham o mesmo painel. O campo continua pausado. */
+#painel:has(.inventario){width:min(1180px,100%);font-size:calc(1.1rem * var(--escala,1));max-height:100%}
+#painel:has(.inventario) #cabeca{padding:11px 20px;background:linear-gradient(100deg,#153d43 0%,#102d37 60%,#0b242e);border-bottom:1px solid #ae915a9c}
+#painel:has(.inventario) #titulo{font-size:1.62em;letter-spacing:.01em}
+#painel:has(.inventario) #fechar{min-height:44px;min-width:44px}
+#painel:has(.inventario) #conteudo{padding:14px 18px 16px}
+.inventario{--inv-a:#7de3cf;--inv-b:#bed6d4;--inv-f:#071e28;--inv-l:#3d6064;display:grid;grid-template-columns:minmax(0,1fr);gap:13px;overflow-wrap:anywhere;text-align:left;font-variant-numeric:tabular-nums}
+.inventario *{min-width:0}
+.inventario button,.inventario select,.inventario input{min-height:46px;font-size:1em;line-height:1.25}
+.inventario button{padding:9px 12px}
+.inventario button:disabled{opacity:.75}
+.inventario p{font-size:1em;line-height:1.42;margin:0}
+.inventario small,.inv-tit>span,.inv-estado,.inventario .inv-nota{color:var(--inv-b);font-size:.91em;line-height:1.38}
+.inventario .inv-alerta{font-size:.91em;color:#ffe1a3}
+.inventario .inv-mobile{display:none}
+.inv-topo{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.92fr) minmax(165px,.51fr);gap:12px;align-items:center}
+.inv-topo strong{color:#fff4cf;font-size:1.1em}
+.inv-topo .inv-chip{margin-left:6px}
+.inv-chip{display:inline-flex;align-items:center;padding:3px 9px;border:1px solid #ac8952a8;border-radius:7px;background:#2d2b22;color:#ffe1a0;font-size:.95em;font-weight:600}
+.inv-busca{display:flex;align-items:center;gap:10px;background:#061b24;border:1px solid var(--inv-l);border-radius:10px;color:var(--inv-b);padding-left:14px}
+.inv-busca input,.inv-busca input:focus-visible{display:block;outline:none;width:100%;padding-left:0;background:none;border:none;color:var(--letra)}
+.inv-busca:focus-within{outline:2px solid var(--inv-a)}
+.inv-busca input::placeholder{color:#b5cccc;opacity:1}
+.inventario input{user-select:text;-webkit-user-select:text}
+.inv-abas{display:flex;flex-wrap:wrap;gap:5px}
+.inventario .inv-aba{flex:1 0 auto;display:flex;justify-content:center;align-items:center;gap:6px;background:#0b2630;color:#d7e8e5;border:1px solid #35565d;padding:8px 9px}
+.inv-aba span{font-size:.9em;color:#9ac3c4}
+.inv-aba[aria-selected="true"],.inv-origem [aria-pressed="true"],.inv-acoes button[aria-pressed="true"]{opacity:1;background:linear-gradient(#72532c,#493921);border-color:#e6be73;color:#ffedbd;box-shadow:inset 0 -2px 0 #ffc975}
+.inv-aba[aria-selected="true"] span{color:#ffdd8d}
+.inv-colunas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.99fr) minmax(0,1.18fr);gap:12px;align-items:stretch}
+.inv-lista,.inv-ficha,.inv-opcoes section{background:linear-gradient(155deg,#0d2d38,var(--inv-f) 65%);border:1px solid var(--inv-l);border-radius:13px}
+.inv-lista{overflow:hidden;display:flex;flex-direction:column}
+.inv-tit,.inv-barra,.inv-resultado,.inv-rodape,.inv-acoes,.inv-estado,.inv-atributos>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.inv-tit{padding:12px 13px;background:linear-gradient(100deg,#184047,#0c2732);border-bottom:1px solid var(--inv-l)}
+#conteudo .inv-tit h3,#conteudo .inv-opcoes h3{display:flex;align-items:center;gap:8px;font-size:1.13em}
+.inv-tit>span{font-size:.85em}
+.inv-itens,.inv-ficha{scrollbar-width:thin;scrollbar-color:#568084 transparent;overflow:auto}
+.inv-itens{padding:8px;display:flex;flex-direction:column;gap:6px;flex:1}
+.inventario .inv-item{align-items:center;text-align:left;display:flex;gap:11px;padding:9px 11px;flex-shrink:0;border-color:#31535b;background:linear-gradient(115deg,#11313a,#0d2732);font-weight:650;line-height:1.32;text-wrap:wrap}
+.inv-texto{flex:1}
+.inv-texto small,.inv-nome small,.inv-atual small{display:block;font-weight:450}
+.inv-texto small{margin-top:2px}
+.inv-item>b{color:#ffdf95;font-weight:700;white-space:nowrap}
+.inv-imagem{flex:none;border-radius:9px;background:#06131d;overflow:hidden;box-shadow:0 0 0 1px #a4895a,0 3px 6px #0005;padding:3px;display:inline-flex}
+.inv-item[aria-pressed="true"]{border-color:#e8be6c;background:linear-gradient(110deg,#443726,#1c3233);box-shadow:inset 3px 0 #f4c062}
+.inv-item[aria-pressed="true"] .inv-texto{color:#ffdfa0}
+.inv-ficha{display:flex;flex-direction:column;gap:12px;outline:none;padding:17px;background:radial-gradient(ellipse at top right,#22505270,transparent 64%),#0b222c;border-color:#9f895e}
+.inv-ficha>*{flex-shrink:0}
+.inv-nome{display:flex;align-items:center;gap:14px}
+#conteudo .inv-nome h3{font-size:1.36em;line-height:1.2;margin:2px 0}
+.inv-nome small{color:var(--inv-a);font-weight:600}
+.inv-estado{border-bottom:1px solid #876e465e;padding-bottom:10px}
+.inv-barra,.inv-atual,.inv-atributos,.inv-resultado{background:#041a22;border-radius:9px;border:1px solid #34525c;padding:9px 12px}
+.inv-barra b,.inv-mais,.inv-resultado{color:var(--inv-a)}
+.inv-menos{color:#ffac9f}
+.inv-atual b{display:block;margin:3px 0}
+.inv-atual .inv-atributos{margin-top:10px}
+.inv-atributos{display:grid;gap:5px;font-size:.93em}
+.inv-transferir,.inv-confirmar,.inv-opcoes,.inv-opcoes section{display:grid;gap:11px}
+.inv-transferir{border-top:1px solid var(--inv-l);padding-top:10px}
+.inv-transferir .inv-nota{font-size:.86em}
+.inv-qtd,.inv-par{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.inv-qtd{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.inv-qtd label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.inv-qtd input{flex:1;width:5em;min-width:4em;text-align:center;color:white;background:#051820}
+.inv-confirmar,.inv-opcoes{outline:none}
+.inv-resultado{border-color:#357668;font-weight:600}
+.inv-resultado span{flex:1}
+.inv-rodape{justify-content:flex-end}
+.inv-rodape>:first-child{margin-right:auto}
+.inv-opcoes section{padding:15px}
+.inv-acoes{justify-content:flex-start}
+.inv-vazio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 16px;text-align:center;color:var(--inv-b);flex:1}
+.inv-vazio b{color:#ecdfbd;font-size:1.08em}
+.inv-vazio p{font-size:.95em;max-width:33ch}
+@media(min-width:940px){
+  #painel:has(.inventario):not(:has(.inv-opcoes)){height:min(910px,100%)}
+  #painel:has(.inventario) #conteudo{flex:1;scrollbar-gutter:auto}
+  .inventario:has(.inv-colunas){height:100%;grid-template-rows:auto auto minmax(300px,1fr) auto}
+  .inventario:has(.inv-colunas):has(.inv-resultado){grid-template-rows:auto auto auto minmax(300px,1fr) auto}
+  .inv-colunas{height:100%;grid-template-rows:minmax(0,1fr)}
+  .inv-lista,.inv-ficha{min-height:0}
+  .inv-ficha{gap:9px;padding:14px}
+  .inv-transferir{gap:8px}
+  .inv-tit{padding:10px}
+  .inv-tit>span{font-size:.9em}
+}
+@media(min-width:940px) and (max-height:820px){
+  #painel:has(.inventario) #conteudo{padding:10px 14px}
+  .inventario{gap:9px}
+  .inv-ficha{gap:7px;padding:12px}
+  .inv-estado{padding-bottom:5px}
+  .inv-barra{padding:6px 10px}
+  .inv-transferir{padding-top:7px}
+  .inv-nome .inv-imagem span{width:46px!important;height:46px!important}
+}
+@media(max-width:939px){
+  #painel:has(.inventario){width:min(650px,100%)}
+  #painel:has(.inventario) #conteudo{padding:11px}
+  #painel:has(.inventario) #cabeca{padding:8px 12px}
+  #painel:has(.inventario) #titulo{font-size:1.32em}
+  .inventario{gap:10px}
+  .inv-topo{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .inv-topo>div{grid-column:1/-1}
+  .inv-topo select{font-size:.96em;padding-inline:6px;width:8.5em;max-width:36vw}
+  .inv-busca{gap:7px;padding-left:9px}
+  .inv-busca input{padding-right:4px;font-size:calc(16px * var(--escala,1))}
+  .inventario .inv-mobile{display:flex;justify-content:center}
+  .inv-origem{gap:8px;margin-bottom:9px}
+  .inv-origem button{flex:1}
+  .inv-colunas{display:block}
+  .inv-ficha,.inv-lista:not(.inv-ativa),.inv-detalhe .inv-origem,.inv-detalhe .inv-lista,.inv-detalhe .inv-abas,.inv-detalhe .inv-topo{display:none}
+  .inv-detalhe .inv-ficha{display:flex;padding:13px;gap:11px}
+  .inv-itens{padding:7px}
+  .inv-tit{padding:9px}
+  .inv-rodape{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .inv-rodape button:first-child{grid-column:1/-1;order:3;margin:0}
+  .inv-rodape button:nth-last-child(1):nth-child(2){grid-column:1/-1}
+  .inventario .inv-aba{font-size:.95em;gap:5px;padding:7px}
+}
+@media(max-width:520px){
+  .inv-abas{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr));gap:4px}
+  .inventario .inv-aba{padding:7px 2px;gap:3px;font-size:.9em}
+}
+html[data-contraste=alto] .inventario{--inv-a:#a7ffdc;--inv-b:#effffb;--inv-l:#acdbda}
+html[data-contraste=alto] .inventario :is(.inv-lista,.inv-ficha,.inv-tit,.inv-opcoes section){background:#01121a}
+html[data-contraste=alto] .inventario button:is([aria-selected=true],[aria-pressed=true]){background:#4a3614;color:#ffdf8b;border-color:#fff294;box-shadow:inset 0 0 0 2px #fada89}
+html[data-contraste=alto] .inventario .inv-aba span{color:#e3fffd}
+@media(max-width:374px){
+  .inv-abas{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .inv-aba:nth-child(8){grid-column:auto}
+  .inv-tit>span{font-size:.83em}
+  .inv-rodape,.inv-par{grid-template-columns:1fr}
+  .inv-topo{grid-template-columns:1fr}
+  .inv-topo select{width:100%;max-width:none}
+}
 </style>
 </head><body>
 <div id="boot">
@@ -379,7 +664,8 @@ details[open]>summary{margin-bottom:9px}
      <button data-cmd="mapa" class="atalho" aria-label="Mapa"><span>Mapa</span></button>
      <button data-cmd="menu" class="atalho" aria-label="Menu e pausa"><span>Menu</span></button>
     </header>
-    <div id="guia"><button id="missao" data-cmd="guiar"><b></b><span></span></button><button id="diario" data-cmd="diario" aria-label="Abrir diário">›</button></div>
+    <div id="guia"><button id="missao" data-cmd="guiar" title="Seguir até o objetivo (G)"><b></b><span></span></button><button id="diario" data-cmd="diario" aria-label="Abrir diário">›</button></div>
+    <aside id="treino" hidden aria-live="polite"></aside>
     <div id="inimigo" hidden></div>
     <div id="perigo" hidden></div>
     <div id="controles"><div id="direcional"><i></i><b></b></div>
@@ -393,6 +679,6 @@ details[open]>summary{margin-bottom:9px}
 <div id="aviso" role="status" hidden></div>
 <input type="file" accept=".json,.save,application/json" id="arquivo" hidden>
 <script>setTimeout(function(){if(!window.lotusPronto){var p=document.getElementById('play');p.textContent='Tentar novamente';p.disabled=false;p.onclick=function(){location.replace('?reabrir='+Date.now())};document.getElementById('arrival').textContent='A carga demorou demais. Verifique sua conexão.'}},15000)</script>
-<script defer src="./lotus-a02458685a41.js"></script>
+<script defer src="./lotus-0ecc3a870bd1.js"></script>
 </body></html>
 
