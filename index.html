@@ -1,49 +1,398 @@
 <!doctype html>
-<html lang="pt-BR">
-<head><meta charset="UTF-8"><title>Lotus Empire</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#031923"><link rel="icon" href="data:,">  <script defer src="./assets/index-C88v42m2.js"></script>
-</head>
-<body class="starting">
-<style>
-body.starting{margin:0;background:#031923;color:#ffdfa3;font:18px Georgia,serif;text-align:center}
-.starting #scene,.starting #hud,.starting #boot,.starting #veil{display:none}
-#startup{display:none}
-.starting #startup{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;padding:20px;gap:18px}
-#startup strong{font-size:clamp(26px,7vw,60px);letter-spacing:.08em}
-#startup a{color:#9ce5d5;padding:12px}
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#041b23"><meta name="description" content="Recupere a memória de Lia e atravesse Shambala em um RPG isométrico solo. Salve sua jornada neste aparelho.">
+<title>Lotus Empire · Shambala</title>
+<link rel="icon" href="data:,">
+<style>/* A marca e as figuras fazem parte de cada pintura. A área de ações é HTML. */
+#boot {
+  --art: url('./lotus-empire.webp');
+  z-index: 6;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: #031923;
+  backdrop-filter: none;
+  isolation: isolate;
+}
+#boot::before,.cover-art,.cover-art::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.cover-art {
+  background: var(--art) 12% 32% / cover no-repeat;
+}
+.cover-art::after {
+  background: radial-gradient(ellipse 36% 30% at 22% 81%,#001524ed 5%,#0015249c 44%,transparent 86%);
+}
+.cover-actions {
+  position: absolute;
+  display: grid;
+  width: min(40vw,480px);
+  left: 22.5%;
+  top: 78%;
+  transform: translate(-50%,-50%);
+  justify-items: center;
+  gap: clamp(8px,1.6vh,19px);
+  text-align: center;
+  color: #fff4d6;
+  text-shadow: 0 1px 5px #03121e,0 1px 9px black;
+}
+#arrival {
+  font: italic clamp(15px,1.55vw,25px)/1.3 Georgia,serif;
+  text-wrap: balance;
+}
+#play {
+  position: relative;
+  border: 1px solid #fff1af;
+  outline: 1px solid #b5823a;
+  outline-offset: 3px;
+  padding: .65em 1.8em;
+  min-width: min(72%,285px);
+  margin: 5px;
+  border-radius: 4px;
+  font: bold clamp(17px,1.65vw,27px) Georgia,serif;
+  background: linear-gradient(#ffeab1,#f7c168 65%,#db9345);
+  box-shadow: 0 6px 24px #0009,inset 0 -2px 1px #86562b;
+  color: #371a09;
+  text-shadow: 0 1px 1px #fff6bd;
+}
+#play:before,#play:after {
+  position: absolute;
+  content: "";
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #ffe799;
+  background: #0e5a5b;
+  transform: translateY(-50%) rotate(45deg);
+}
+#play:before{left:-7px}
+#play:after{right:-7px}
+#read {
+  padding: 6px 14px;
+  font: 600 clamp(14px,1.1vw,18px) 'Segoe UI',sans-serif;
+  color: #ffe5ad;
+  text-shadow: inherit;
+}
+#read:before,#read:after {content:'◆';font-size:.6em;padding:0 10px;vertical-align:middle}
+#read:hover{text-decoration:underline;text-underline-offset:4px}
+#boot button:focus-visible {outline:2px solid white;outline-offset:6px}
+@media(min-aspect-ratio:21/10) {
+  .cover-art {background-position:12% 46%}
+  .cover-actions {top:79%;gap:6px}
+}
+@media(max-aspect-ratio:3/2) {
+  .cover-art {background-position:left top;background-size:100% auto}
+  .cover-art:after {background:linear-gradient(transparent min(42vw,70vh),#031923 min(56.25vw,100vh))}
+  .cover-actions {top:clamp(47vw,75%,80%);left:23%}
+}
+@media(max-aspect-ratio:6/5) {
+  .cover-actions {top:78%;left:50%;width:80%}
+}
+@media(max-aspect-ratio:1/1) {
+  #boot {--art:url('./lotus-empire-mobile.webp')}
+  #boot::before {background:var(--art) center/cover;filter:blur(26px) brightness(.48);transform:scale(1.12)}
+  .cover-art {width:min(100vw,61dvh);margin:auto;background:var(--art) center top / cover no-repeat}
+  .cover-art:after {background:linear-gradient(transparent 63%,#021622cf 84%,#0319239e)}
+  .cover-actions {top:auto;bottom:max(4.5dvh,env(safe-area-inset-bottom));transform:translateX(-50%);width:94%;gap:1.15dvh}
+  #arrival {font-size:clamp(15px,2.2dvh,21px)}
+  #play {min-width:min(68vw,282px);font-size:clamp(18px,2.6dvh,25px)}
+  #read {font-size:clamp(14px,1.95dvh,18px)}
+}
+@media(max-width:670px) and (orientation:landscape),(max-height:520px) and (orientation:landscape) {
+  #arrival {display:none}
+  #arrival.error,#arrival.loading {display:block;font:13px 'Segoe UI',sans-serif}
+  .cover-actions {gap:5px;top:80%}
+  #play {font-size:16px;padding:9px 22px}
+  #read {font-size:13px;padding:6px 0}
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--ouro:#ffda8a;--mar:#73dfcc;--fundo:#051820;--letra:#fcf0d4;--frio:#bad0cf;--linha:#a87942;--safe:max(7px,env(safe-area-inset-bottom));--alto:max(7px,env(safe-area-inset-top))}
+body,html{width:100%;height:100%;margin:0;overflow:hidden;color:var(--letra);background:#041119;font:15px/1.4 "Segoe UI",system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 50% 12%,#19454a,#03131a 80%);user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+[hidden]{display:none!important}
+a{color:var(--ouro);text-decoration:none}
+button,select,input{font:inherit;color:inherit;padding:9px 12px;border-radius:9px;background:linear-gradient(#19404b,#0a2631);border:1px solid #41646b;min-height:42px;touch-action:manipulation}
+button{cursor:pointer;font-weight:620;line-height:1.24;text-wrap:balance}
+button:not(:disabled):hover{border-color:#e9c583;filter:brightness(1.12)}
+button:active:not(:disabled){filter:brightness(1.28);transform:translateY(1px)}
+button:disabled{opacity:.54;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #91f1db;outline-offset:2px}
+input,select{max-width:100%;font-size:16px;background-color:#0c2730}
+input[type=checkbox],input[type=radio]{min-height:0;accent-color:var(--mar);width:18px;height:18px;flex:0 0 auto}
+h2,h3,p{margin:0}
+h2,h3{font-family:Georgia,serif;color:var(--ouro);font-weight:600}
+small,.muted{font-size:13px;color:var(--frio);line-height:1.4}
+strong,b{font-weight:650}
+#boot{position:fixed;inset:0}
+#boot #read,#boot nav a{color:#ffebc0;border:none;background:none;display:inline-flex;align-items:center;justify-content:center;font:600 14px/1.15 "Segoe UI",sans-serif;padding:8px 4px;min-height:36px}
+#boot #read:before,#boot #read:after{content:none}
+#boot nav{display:flex;gap:15px;align-items:center;text-shadow:0 2px 5px #000}
+#boot nav:before{content:"◆";color:#ffda87;font-size:9px;order:1}
+#boot nav a{order:2}
+#boot .cover-actions{gap:9px}
+#boot #play:disabled{opacity:.9}
+#jogo{position:relative;margin:0 auto;height:100%;width:min(100%,125dvh);box-shadow:0 0 0 1px #99703e,0 0 100px #0009;overflow:hidden;isolation:isolate;touch-action:none}
+#cena,#hud{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{pointer-events:none;background:linear-gradient(180deg,#011320b8,transparent 26%,transparent 65%,#0218233b 76%,#031721ee 100%)}
+#hud button,#direcional{pointer-events:auto;touch-action:none}
+#topo,#guia,#inimigo,#perigo,#controles,#contexto,#saque{position:absolute}
+#topo{top:var(--alto);left:9px;right:9px;display:flex;align-items:center;gap:7px;padding:4px 5px;background:linear-gradient(120deg,#061a24fa,#08242dea 70%,#071d29e5);border-radius:32px 13px 13px 32px;border:1px solid #ad8b54ad;box-shadow:0 4px 14px #0006}
+#rosto{width:51px;height:51px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;padding:0;background:#0a303d;border:1px solid #f7cd7e;position:relative}
+#rosto canvas{width:100%;height:100%;border-radius:50%}
+#rosto.ponto:after{content:'+';color:#022a33;background:#87ffe2;border-radius:50%;width:18px;height:18px;position:absolute;right:-2px;bottom:-1px}
+#barras{flex:1;min-width:0}
+#identidade{display:flex;justify-content:space-between;font-size:13px;color:#ffe7af;gap:4px;line-height:20px}
+#identidade b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#identidade span{white-space:nowrap}
+.recurso{height:12px;position:relative;border-radius:3px;background:#020e17;overflow:hidden;margin-bottom:2px;box-shadow:0 1px #ffffff17}
+.recurso i{display:block;height:100%;width:0;background:linear-gradient(#ff8c79,#bc303a 60%,#85292d);transition:width .1s}
+.recurso.mana i{background:linear-gradient(#62deee,#248ad0 65%,#305aae)}
+.recurso.xp{height:3px}
+.recurso.xp i{background:#ffd57c}
+.recurso b{position:absolute;inset:0;color:white;font-size:10px;font-weight:700;line-height:12px;text-align:center;text-shadow:0 1px 2px #000,0 0 2px #000}
+.atalho{display:flex;flex-direction:column;justify-content:center;align-items:center;width:46px;height:48px;gap:1px;font-size:11px;color:#ffe8af;padding:2px;background:#0c303a;border:1px solid #64837977}
+#guia,#inimigo{top:calc(var(--alto) + 70px);left:10px;display:flex;background:linear-gradient(110deg,#031926ef,#0a2634d9);border:1px solid #c6a45fa6;border-left:3px solid var(--ouro);border-radius:4px 10px 10px 4px;box-shadow:0 5px 9px #0004;max-width:calc(100% - 20px)}
+#guia button{border:none;background:transparent;border-radius:6px;min-height:49px}
+#missao{padding:5px 9px;color:var(--ouro);text-align:left;font-size:14px;display:grid;gap:2px}
+#missao span{color:#eef3e9;font-weight:500;font-size:13px;display:block}
+#diario{font-size:26px;font-family:Georgia,serif;color:#ffdb91;min-width:40px}
+#inimigo{border-left-color:#ff9a71;min-width:185px;padding:6px 10px;display:block;pointer-events:none}
+#inimigo div:first-child{font-size:13px;display:flex;gap:6px;align-items:center;justify-content:space-between}
+#inimigo .recurso{height:7px;margin-top:3px}
+#inimigo small{color:#ffd7a3;font-size:11px}
+#perigo{top:calc(var(--alto) + 132px);left:50%;transform:translateX(-50%);min-width:min(87%,330px);max-width:94%;text-align:center;padding:6px 12px;background:#350f19ed;border:1px solid #ff996b;border-radius:8px;color:#fff2cc;font-size:13px;box-shadow:0 2px 10px #18051080}
+#perigo b{color:#ffcb7b}#perigo i{display:block;height:3px;margin:3px 0 0;background:linear-gradient(90deg,#ff5a32,#ffdb81)}
+#controles{bottom:var(--safe);width:100%;height:166px;--botao:55px}
+#direcional{position:absolute;bottom:12px;left:17px;width:clamp(90px,25vw,125px);aspect-ratio:1;border:1px solid #d8dabb94;border-radius:50%;background:radial-gradient(#52c4af27 0 35%,#08273570 36% 60%,#082735ad 62%);box-shadow:inset 0 2px 10px #020e1eb3}
+#direcional:before,#direcional:after{content:"";position:absolute;inset:7px 44%;background:#e6f7eb8c;clip-path:polygon(0 8%,50% 0,100% 8%,0 8%,0 92%,100% 92%,50% 100%,0 92%)}
+#direcional:after{transform:rotate(90deg)}
+#direcional b{position:absolute;inset:28%;background:radial-gradient(ellipse at top,#609693,#113f4b);border-radius:50%;border:1px solid #e9c589;box-shadow:0 5px 6px #010f1c86;z-index:1}
+#faixa,#atalhos,#habilidades{display:flex;gap:6px;position:absolute;align-items:end}
+#faixa{left:12px;bottom:clamp(113px,28vw,148px)}
+#atalhos{right:11px;bottom:3px}
+#habilidades{right:11px;bottom:83px;align-items:center}
+#controles button{border:1px solid #c5a05d;border-radius:50%;background:radial-gradient(#164855,#0a2b36 65%,#091a23);overflow:visible;color:#fff4d7;padding:2px;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;width:var(--botao);height:var(--botao);box-shadow:inset 0 0 0 2px #091c26,0 4px 8px #0006;font-size:10px;text-shadow:0 1px 3px #000}
+#controles button span{pointer-events:none}
+#controles button .legenda{position:absolute;bottom:-5px;background:#061a22ef;box-shadow:0 0 3px #020e1b;border-radius:4px;padding:1px 4px;line-height:1.16;max-width:116%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#controles button small{position:absolute;right:-2px;top:-2px;min-width:18px;border-radius:8px;font-size:11px;font-weight:700;background:#061920dd;color:#ffdf9c}
+#controles button .cd{inset:0;border-radius:inherit;display:grid;place-items:center;position:absolute;background:#031925c9;font-size:16px;color:white;font-weight:bold;text-shadow:0 1px 5px #000}
+#controles button .cd:empty{display:none}
+#controles button[data-acao="base"]{width:72px;height:72px;border-color:#fff2b3;outline:1px solid #d58a3e;outline-offset:2px;background:radial-gradient(#db9437,#843717 91%);margin:2px 4px 4px 0}
+#controles button[data-acao="passo"]{border-color:#7fe8e2;margin:0 2px 6px 0}
+#controles #faixa button{width:43px;height:43px;border-radius:14px}
+#habilidades button{width:49px;height:49px}
+#controles #atalhos button[data-cmd]{width:45px;height:45px;margin-bottom:6px;border-radius:13px}
+#controles #atalhos button[data-cmd="parar"]{width:auto;border-radius:15px;padding:5px 14px;border-color:#ffba76;font-size:13px}
+#controles #atalhos button[data-cmd="parar"] .legenda{max-width:none;font-size:11px}
+#contexto,#saque{bottom:calc(var(--safe) + 177px);left:50%;transform:translateX(-50%);box-shadow:0 2px 7px #0005}
+#contexto{background:linear-gradient(#184d4e,#093039);border-color:#ffe4a9;border-radius:25px;color:#ffe9af;width:max-content;max-width:85%;padding-inline:19px}
+#saque{bottom:calc(var(--safe) + 181px);max-width:90%;width:max-content;text-align:center;padding:6px 11px;border-radius:8px;background:#031722dc;color:#ffeaac;font-size:13px}
+#veu{background:#01121be3;position:fixed;z-index:12;inset:0;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
+#painel{display:flex;flex-direction:column;position:relative;width:min(510px,100%);max-height:100%;overflow:hidden;background:radial-gradient(ellipse 120% 350px at 0 5%,#16424c,#081f2b 75%);border:1px solid #c19c60;border-radius:18px;box-shadow:0 15px 100px #000a,0 0 0 4px #051923;touch-action:pan-y}
+#cabeca{flex:none;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:14px 15px 11px 19px;border-bottom:1px solid #b29b6b55}
+#titulo{font-size:clamp(21px,5vw,27px);line-height:1.18}
+#fechar{padding:0;border-radius:50%;width:38px;min-height:38px;flex:none;font:24px Georgia,serif;color:#ffe4ac;border-color:#ad976d73}
+#conteudo{overflow:auto;overscroll-behavior:contain;min-height:0;display:flex;flex-direction:column;gap:13px;padding:15px 17px 19px;scrollbar-width:thin;scrollbar-color:#6b897e transparent}
+#conteudo>*{flex-shrink:0}
+#conteudo h3{font-size:18px}
+.ouro{background:linear-gradient(#ffecad,#ebaa54);color:#38200b;border:1px solid #ffde9b;min-height:46px;box-shadow:inset 0 -2px #a06432,0 3px 9px #0002}
+.linha{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bloco{border:1px solid #93b2ac42;padding:12px;border-radius:12px;background:#061c27a6;display:grid;gap:7px;min-width:0}
+.verde{color:var(--mar)}.amarelo{color:var(--ouro)}.vermelho{color:#ffac8b}
+details{padding:10px;border:1px solid #8ba59649;border-radius:9px}
+summary{cursor:pointer;color:var(--ouro);font-weight:600;min-height:26px}
+details[open]>summary{margin-bottom:9px}
+#aviso{position:fixed;z-index:16;left:50%;max-width:min(92vw,435px);width:max-content;top:max(12%,calc(env(safe-area-inset-top) + 20px));transform:translateX(-50%);padding:10px 17px;font-size:14px;color:#f6e7c7;text-align:center;background:#061921f7;border:1px solid #bf9f63;border-radius:11px;box-shadow:0 5px 20px #010a12a8;pointer-events:none}
+.historia{font:18px/1.52 Georgia,serif;text-wrap:pretty}
+.paisagem{height:clamp(86px,20vh,166px);border:1px solid #e3c0907d;border-radius:12px;background:center 45%/cover}
+.opcao{display:flex;align-items:center;gap:7px;min-height:43px;cursor:pointer}
+.opcao small{display:block}.opcao input{margin:0}
+#estimativa{border-color:#4da295}.resumo-farm{font-size:14px;display:flex;flex-wrap:wrap;gap:5px 13px}
+#menu-telas button{display:flex;align-items:center;gap:8px;text-align:left}
+#menu-telas button span{flex-shrink:0}
+@media(min-width:620px){#topo{max-width:480px}#perigo{top:calc(var(--alto) + 78px);left:auto;transform:none;right:10px;min-width:240px;max-width:43%}#controles{--botao:64px}#controles #habilidades button{width:60px;height:60px}#habilidades{bottom:92px}#faixa{bottom:151px}#atalhos,#habilidades{right:22px;gap:11px}#direcional{left:25px}#controles #faixa button{width:50px;height:50px}#faixa{left:23px}}
+@media(max-width:380px){
+ #topo{gap:4px}#controles{--botao:48px}#controles #atalhos button[data-cmd]{width:40px;height:40px}#atalhos,#faixa,#habilidades{gap:4px}#controles button[data-acao="base"]{width:60px;height:60px}#habilidades{bottom:74px}#controles #habilidades button{width:43px;height:43px}#direcional{left:9px}#faixa{left:9px}#conteudo{padding:12px;gap:10px}#controles #faixa button{width:39px;height:39px}#perigo{font-size:12px;top:calc(var(--alto) + 123px)}
+}
+@media(max-height:610px){
+ #topo{top:4px;transform:scale(.9);transform-origin:0 0}#guia,#inimigo{top:65px}#perigo{top:111px}#controles{transform:scale(.87);transform-origin:bottom right;width:114%;right:0}#contexto,#saque{bottom:145px}
+}
+@media(max-height:480px) and (orientation:landscape){#jogo{width:100%}#topo{max-width:365px}#perigo{top:6px}#guia,#inimigo{max-width:320px}#controles{transform:scale(.76);width:131%}#contexto,#saque{bottom:16px}#direcional{left:16px}}
+@media(max-height:480px) and (orientation:landscape) and (max-width:619px){
+ #perigo{left:auto;transform:none;right:6px;top:5px;min-width:0;width:calc(100% - 353px);max-width:245px;padding:4px 7px;font-size:12px}
+}
+
+
+.cr-ficha,.cr-contas{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:9px;
+  color:#fff1d1;line-height:1.28;min-width:0
+}
+.cr-classes,.cr-valores,.cr-bases,.cr-trilhas,.cr-acoes{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
+}
+.cr-classes,.cr-valores{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.cr-ficha button,.cr-contas button{min-width:0;min-height:44px}
+.cr-classes button,.cr-trilhas button,.cr-bases button{
+  display:flex;flex-direction:column;gap:4px;justify-content:center;align-items:center;
+  padding:7px 2px;color:#bfd5d4;background:#0b252f;border:1px solid #527179
+}
+.cr-classes button{font-size:clamp(11px,3.3vw,14px)}
+.cr-ficha [aria-pressed="true"],.cr-contas [aria-current="true"]{
+  background:#18424d;border-color:var(--tom);color:var(--tom);
+  box-shadow:inset 0 -2px var(--tom)
+}
+.cr-bases button{
+  position:relative;background:radial-gradient(ellipse at 50% 72%,#1c474a,#061e2a 82%);
+  padding:8px 2px 9px;gap:1px;font-size:16px
+}
+.cr-bases [aria-pressed="true"]{
+  background:radial-gradient(ellipse at 50% 75%,#62492e,#102e3b 75%);
+  background:radial-gradient(ellipse at 50% 75%,color-mix(in srgb,var(--tom) 34%,#102e3b),#102e3b 75%)
+}
+.cr-bases [aria-pressed="true"]::before{
+  content:"✓";position:absolute;right:9px;top:6px;color:var(--tom);font-size:15px
+}
+.cr-retrato{
+  height:clamp(72px,13vh,114px);display:block;flex:none;background-repeat:no-repeat;
+  filter:drop-shadow(0 4px 3px #030d13aa)
+}
+.cr-descricao{font-size:14px;line-height:1.35;margin:0;color:#d5e8e3}
+.cr-titulo{font-size:13px;font-weight:650;letter-spacing:.025em;color:var(--tom);margin-top:3px}
+.cr-trilhas button{font-size:15px;gap:1px}
+.cr-trilhas span{font-size:12px;color:#e1e9db;font-weight:450}
+.cr-valores span{color:#c6d9d8;text-align:center;font-size:clamp(11px,3vw,13px);background:#03172191;border-radius:7px;padding:5px 1px}
+.cr-valores b{font-size:16px;display:block;color:#fff1d1}
+.cr-campo{display:grid;align-items:center;grid-template-columns:58px minmax(0,1fr);font-size:14px}
+.cr-campo input,.cr-campo select{min-width:0;width:100%;height:44px;padding:6px 9px;line-height:1.15;font-size:16px}
+.cr-ficha small,.cr-contas small{font-size:12px;line-height:1.3;color:#b0cfcf}
+.cr-ficha>.cr-acoes{grid-template-columns:minmax(74px,.7fr) minmax(0,1.5fr)}
+.cr-contas p{margin:0;color:#cedfda;font-size:14px}
+.cr-contas .cr-vaga,.cr-contas .cr-existente{
+  display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px
+}
+.cr-contas .cr-vaga{border-style:dashed;background:#061d27b5;min-height:54px;font-size:15px}
+.cr-existente .cr-retrato{height:54px}
+.cr-existente span:first-of-type{min-width:0;flex:1;text-align:left;display:grid;gap:3px;overflow-wrap:anywhere}
+.cr-existente span:last-child{font-size:14px;color:var(--tom)}
+@media(max-height:750px){
+  .cr-ficha{gap:6px}
+  .cr-descricao{font-size:13px}
+  .cr-retrato{height:72px}
+  .cr-trilhas button,.cr-classes button{padding-block:4px}
+  .cr-titulo{margin-top:0}
+}
+@media(max-width:360px){
+  .cr-ficha .cr-campo{grid-template-columns:52px minmax(0,1fr)}
+  .cr-campo select{font-size:14px}
+  .cr-classes,.cr-valores{gap:3px}
+}
+@media(max-height:610px){
+  .cr-ficha{gap:4px}
+  .cr-bases button{flex-direction:row;gap:1px;font-size:13px;padding:5px 0}
+  .cr-bases [aria-pressed="true"]::before{font-size:12px;top:3px;right:5px}
+  .cr-bases .cr-retrato{height:58px}
+  .cr-valores span{font-size:10px;padding:3px 0}
+  .cr-valores b{display:inline;font-size:12px}
+  .cr-descricao{line-height:1.22;font-size:12px}
+  .cr-ficha small{font-size:11px}
+  .cr-contas{gap:6px}
+  .cr-contas .cr-vaga{min-height:44px;font-size:14px}
+  .cr-contas .cr-existente{padding:4px 9px}
+  .cr-existente .cr-retrato{height:44px}
+  .cr-existente span:last-child{font-size:13px}
+}
+
+/* As rotas usam o pergaminho e os cinco panoramas de Lotus. */
+.trilha{display:grid;gap:8px;line-height:1.35}
+.trilha p{margin:4px 0 8px}
+.trilha small{font-size:12px}
+.trilha>button,.trilha .grade>button{margin:0;min-height:44px}
+.rota-mapa{position:relative;aspect-ratio:1.5;min-height:166px;width:100%;border:1px solid #e6bf73;border-radius:9px;overflow:hidden;background:#77542f url("./mapa.webp") center/cover;box-shadow:inset 0 0 15px #30160799}
+.trilha .rota-pino{position:absolute;transform:translate(-50%,-50%);width:44px;min-height:44px;height:44px;display:grid;place-items:center;margin:0;padding:0;background:none;border:0;border-radius:50%;box-shadow:none}
+.trilha .rota-pino:active:not(:disabled){transform:translate(-50%,-50%)}
+.rota-pino span,.rota-lugar i,.rota-passos i{display:grid;place-items:center;background:#08232d;color:#ffe7a5;border:1px solid #a67c4a;border-radius:50%;font:700 15px Georgia,serif}
+.rota-pino span{height:32px;width:32px;box-shadow:0 3px 6px #16130dda,0 0 0 2px #301804;pointer-events:none}
+.rota-pino.fechado span{color:#eee4d5;background:#39342e;border-color:#ccbfa1}
+.rota-pino[aria-current="location"] span{background:#11595a;color:#caffec;outline:2px solid #9dffe2;outline-offset:2px}
+.rota-pino[aria-pressed="true"] span{background:linear-gradient(#fff1aa,#eeb758);border-color:ivory;color:#3c220d}
+.rota-cabeca{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;justify-content:space-between}
+.rota-cabeca b{font:700 17px Georgia,serif;color:var(--ouro)}
+.rota-cabeca small,.rota-lugar small{color:var(--frio)}
+.trilha .rota-lugar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;text-align:left;align-items:center;padding:9px}
+.rota-lugar i{width:29px;height:29px}
+.rota-lugar b,.rota-lugar small{display:block}
+.rota-lugar strong{font-size:12px;color:var(--ouro);max-width:65px;text-align:right}
+.trilha .rota-lugar:disabled{filter:none;opacity:1;color:var(--frio);background:#081d27}
+.trilha .rota-lugar:disabled strong{color:var(--frio);font-weight:400}
+.trilha .rota-lugar[aria-current="location"]{border-color:#69deca;background:linear-gradient(120deg,#164b4c,#0a2e34);color:var(--letra)}
+.trilha .rota-lugar[aria-current="location"] strong{font-weight:700;color:#9dffe2}
+.rota-cidade{width:100%;aspect-ratio:3.1;display:grid;align-items:end;background-size:100% 307%;background-repeat:no-repeat;border:1px solid #cfa565;border-radius:10px;overflow:hidden}
+.rota-cidade.arte-vale,.rota-cidade.arte-jade,.rota-cidade.arte-sol{background-image:url("./cidades1.webp")}
+.rota-cidade.arte-vale{background-position:center 50%}
+.rota-cidade.arte-jade{background-position:center top}
+.rota-cidade.arte-sol{background-position:center bottom}
+.rota-cidade.arte-gelo,.rota-cidade.arte-templo{background-size:100% 205%;background-image:url("./cidades2.webp")}
+.rota-cidade.arte-templo{background-position:center bottom}
+.rota-cidade>div{background:linear-gradient(transparent,#01141be8 35%,#041820fa);padding:23px 11px 9px;text-shadow:0 1px 3px black}
+.trilha .rota-cidade h3{margin:2px 0 0;color:#ffde98;font:700 clamp(19px,5vw,25px) Georgia,serif}
+.trilha .rota-cidade small{color:#fffcf3}
+.rota-tarefa{padding:1px 3px}
+.rota-tarefa b,.rota-premio{color:var(--ouro)}
+.rota-premio{font-size:14px}
+.rota-passos{list-style:none;padding:0;margin:9px 0;display:grid;gap:6px}
+.rota-passos li{display:flex;align-items:center;gap:9px;color:var(--frio)}
+.rota-passos i{width:23px;height:23px;font-size:13px;flex:none;border-color:#42616b;color:inherit}
+.rota-passos .em-curso{color:var(--letra);font-weight:600}
+.rota-passos .em-curso i{background:#f5cb78;color:#291716}
+.rota-passos .feito i{color:var(--mar);border-color:currentColor}
+.trilha summary{padding:9px 0;cursor:pointer;color:var(--mar)}
+.trilha details{margin:0;border-top:1px solid #82999f42}
+.trilha ul{list-style:none;padding:0;margin:0 0 8px}
+.trilha li b{color:var(--ouro)}
+@media(max-width:360px){
+ .trilha{gap:6px;font-size:14px}
+ .trilha .rota-lugar{padding:7px;gap:6px}
+ .trilha .rota-pino{width:41px;height:41px;min-height:41px}
+ .rota-pino span{width:28px;height:28px}
+}
 </style>
-<div id="startup" role="status"><strong>Lotus Empire</strong><span>Abrindo o jogo…</span><a href="?reabrir=1" onclick="location.replace('?reabrir='+Date.now());return false">Recarregar a página</a><noscript>Ative o JavaScript para jogar.</noscript></div>
-<canvas id="scene" aria-label="Campo de batalha isométrico. Toque no chão para andar ou em uma criatura para atacar."></canvas>
-<div class="shade"></div>
-<div id="hud" inert>
-<button id="profile" aria-label="Heróis e atributos">
- <span id="portrait"><b id="level">1</b></span>
- <div class="vitals"><div class="name"><strong id="hero"></strong><small id="job"></small></div>
- <div class="bar life"><div></div><span></span></div><div class="bar mana"><div></div><span></span></div><div class="bar xp"><div></div></div></div>
-</button>
-<div id="area"><small>LOTUS EMPIRE</small><strong id="zone">Pátio do Lótus</strong></div>
-<div id="top">
-<button id="coins" aria-label="Ouro e melhorias"><i></i><span></span></button>
-<button id="sound" class="circle" aria-label="Ativar som"></button>
-<button id="menu" class="circle" aria-label="Pausa e opções"><svg viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="3.6"/></svg></button>
+</head><body>
+<div id="boot">
+  <div class="cover-art" aria-label="Lotus Empire" role="img"></div>
+  <div class="cover-actions">
+    <div id="arrival">O rio sobe pela parede. Onde está Lia?</div>
+    <button id="play" disabled>Abrindo o jogo…</button>
+    <nav><button id="read" data-cmd="contas">Personagens</button> <a href="./classico.html">Jogo clássico</a></nav>
+    <noscript>Ative o JavaScript para jogar.</noscript>
+  </div>
 </div>
-<button id="quest" title="Seguir objetivo"><div class="sigil">✧</div><div><strong>O selo do lótus</strong><span id="task"></span></div><b id="progress"></b></button>
-<button id="hunt" title="Alternar caça contínua (F)" aria-pressed="false">Caça contínua</button>
-<div id="boss"><strong>O Vigia de Cobalto</strong><div class="bar life"><div></div><span></span></div></div>
-<div id="toast" role="status"></div>
-<div id="travel">
-<button id="map" class="circle" title="Mapa do mundo (M)" aria-label="Mapa do mundo"><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg></button>
-<button id="town" class="circle" title="Cidade (V)" aria-label="Cidade"><svg viewBox="0 0 24 24"><path d="M12 2v3M3 10q4-1 9-5 5 4 9 5zm0 5 4-5m10 0 4 5H3zm3 0v6m12-6v6m-8 0v-4h4v4M3 21h18"/></svg></button>
-</div>
-<button id="book" class="circle" title="Guia (H)" aria-label="Guia"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg></button>
-<div id="tray"></div>
-<button id="bag" aria-label="Mochila e melhorias" title="Mochila (B)"></button>
-</div>
-<div id="veil" hidden><section role="dialog" aria-modal="true" aria-labelledby="title"><button id="close" aria-label="Fechar">×</button><small id="overline"></small><h1 id="title"></h1><div id="content"></div></section></div>
-<main id="boot" aria-label="Lotus Empire">
- <div class="cover-art" role="img" aria-label="Lotus Empire. Avir e Mira defendem o vale diante do Dragão do Eclipse."></div>
- <div class="cover-actions">
-  <div id="arrival" role="status">Preparando o vale…</div>
-  <button id="play" disabled>Iniciar jornada</button>
-  <button id="read" disabled>Crônicas do Império</button>
- </div>
-</main></body></html>
+<main id="jogo" hidden>
+  <canvas id="cena" aria-label="Toque no chão para caminhar ou escolha um inimigo. Mova com as setas ou WASD."></canvas>
+  <section id="hud">
+    <header id="topo"><button id="rosto" data-cmd="perfil" aria-label="Personagem"><canvas width="108" height="108"></canvas></button>
+     <div id="barras"><div id="identidade"></div><div class="recurso vida"><i></i><b></b></div><div class="recurso mana"><i></i><b></b></div><div class="recurso xp"><i></i></div></div>
+     <button data-cmd="mapa" class="atalho" aria-label="Mapa"><span>Mapa</span></button>
+     <button data-cmd="menu" class="atalho" aria-label="Menu e pausa"><span>Menu</span></button>
+    </header>
+    <div id="guia"><button id="missao" data-cmd="guiar"><b></b><span></span></button><button id="diario" data-cmd="diario" aria-label="Abrir diário">›</button></div>
+    <div id="inimigo" hidden></div>
+    <div id="perigo" hidden></div>
+    <div id="controles"><div id="direcional"><i></i><b></b></div>
+     <div id="faixa"></div><div id="atalhos"></div>
+     <div id="habilidades"></div></div>
+    <button id="contexto" hidden></button>
+    <div id="saque" hidden></div>
+  </section>
+</main>
+<div id="veu" hidden><section role="dialog" aria-modal="true" aria-labelledby="titulo" id="painel"></section></div>
+<div id="aviso" role="status" hidden></div>
+<input type="file" accept=".json,.save,application/json" id="arquivo" hidden>
+<script>setTimeout(function(){if(!window.lotusPronto){var p=document.getElementById('play');p.textContent='Tentar novamente';p.disabled=false;p.onclick=function(){location.replace('?reabrir='+Date.now())};document.getElementById('arrival').textContent='A carga demorou demais. Verifique sua conexão.'}},15000)</script>
+<script defer src="./lotus-09975fc800a0.js"></script>
+</body></html>
+
