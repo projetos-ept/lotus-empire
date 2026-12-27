@@ -1,6 +1,6 @@
 # Lotus Empire · Shambala
 
-> Prévia temporária · 10× de XP de monstros comuns e de elite, 4 pontos de atributo por nível e ataque básico contínuo por seleção. Clique no chão para parar. A XP sobe o nível em qualquer região. Os portais exigem chefe e entrega da missão final. A atualização entra na tela inicial.
+> Prévia temporária · 10× de XP de monstros comuns e de elite, 4 pontos de atributo por nível e ataque básico contínuo por seleção. Clique no chão para parar. A XP sobe o nível em qualquer região. Os portais exigem chefe e entrega da missão final. A atualização entra na tela inicial. Para liberar uma vaga, em Personagens selecione Apagar, confira o nome e digite APAGAR. O baú compartilhado permanece.
 
 **0.6.0 RC6** · [Jogar](https://projetos-ept.github.io/lotus-empire/) · [Wiki](https://projetos-ept.github.io/lotus-empire/Wiki-Shambala.html) · [Controles](LEIA-ME.txt)
 
