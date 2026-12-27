@@ -1,6 +1,6 @@
 # Lotus Empire · Shambala
 
-> Prévia temporária · 10× de XP ao derrotar monstros comuns e de elite, inclusive no farm. Selecione um inimigo para repetir o ataque básico. Clique ou toque no chão para parar e andar.
+> Prévia temporária · 10× de XP em monstros comuns e de elite, 4 pontos de atributo por nível e ataque básico contínuo ao selecionar um alvo. Toque no chão para parar. No celular, abra Equipamentos para ver o herói. As atualizações entram na tela inicial.
 
 **0.6.0 RC6** · [Jogar](https://projetos-ept.github.io/lotus-empire/) · [Wiki](https://projetos-ept.github.io/lotus-empire/Wiki-Shambala.html) · [Controles](LEIA-ME.txt)
 

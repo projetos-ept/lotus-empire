@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head>
+<html lang="pt-BR" data-edicao="94803ba24e38"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041b23"><meta name="description" content="Recupere a memória de Lia e atravesse Shambala em um RPG isométrico solo. Salve sua jornada neste aparelho.">
 <title>Lotus Empire · Shambala · 0.6.0</title>
@@ -1032,6 +1032,103 @@ html[data-contraste=alto] .inventario .inv-aba span{color:#e3fffd}
 #conteudo .inventario .inv-aba[aria-selected=true]{color:#fff0bd;border-color:#e6bd73;background:#4f3d25}
 html[data-contraste=alto] #conteudo .inventario .inv-aba[aria-selected=true]{color:#fff;border-color:#ffdc82;background:#4d350a}
 
+/* O painel amplo continua em três colunas. No celular, área de leitura e ações
+   têm espaços independentes para manter a peça e a escolha de lado à vista. */
+.inv-ouro-mobile{display:none}
+.inv-leitura{display:contents}
+.inv-rodape-item{display:grid;gap:6px}
+.inv-inalterados summary{color:var(--inv-b);font-size:.9em;cursor:pointer}
+@media(max-width:939px){
+  #painel:has(.inventario) #cabeca{padding:3px 8px 3px 12px;gap:6px}
+  #painel:has(.inventario) #titulo{font-size:clamp(17px,calc(5.2vw * var(--escala,1)),23px);line-height:1.15;min-width:0}
+  #painel:has(.inventario) #fechar{padding:0;flex:0 0 44px}
+  .inv-ouro-mobile{display:flex;align-items:center;gap:6px;color:#ffda84;font-size:calc(.83rem * var(--escala,1));font-weight:700;margin-left:auto;text-align:right;overflow-wrap:anywhere}
+  .inv-ouro-mobile:before{content:'';flex:none;width:11px;height:11px;border-radius:50%;background:#eaa344;border:1px solid #ffdd91;box-shadow:inset 0 0 0 2px #a56129}
+  .inv-topo{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 44px;gap:5px}
+  .inv-topo>div{order:3;grid-column:auto}
+  .inv-topo>div .inv-chip{display:none}
+  #conteudo .inventario .inv-organizar{width:44px;height:44px;border:1px solid #6f694f;border-radius:10px;font-size:0;text-decoration:none;background:#192e34}
+  #conteudo .inventario .inv-organizar:before{content:'⇅';font:600 24px/1 'Segoe UI',sans-serif;color:#ffdb92}
+  .inv-busca{gap:5px;padding-left:6px}
+  .inv-busca input{min-height:44px}
+  #conteudo .inv-topo select{font-size:calc(.91rem * var(--escala,1));padding-inline:4px}
+  .inv-abas{font-size:calc(clamp(12px,3.35vw,15px) * var(--escala,1));grid-template-columns:repeat(auto-fit,minmax(min(100%,max(5.4em,25% - 3px)),1fr))}
+  .inventario .inv-aba:last-child{grid-column:auto}
+  #conteudo .inventario .inv-aba{font-size:inherit;line-height:1.16;padding:4px 1px}
+  .inv-origem{display:flex;order:-2;gap:5px;margin:0}
+  #conteudo .inv-origem button{font-size:calc(.92rem * var(--escala,1));padding-inline:3px}
+  .inv-vestir :is(.inv-topo,.inv-abas,.inv-cofres){display:none}
+  .inv-vestir .eq-heroi{order:0}
+  .inv-toque{padding:6px 2px 0;line-height:1.3}
+  .inv-gesto{grid-column:1/-1;text-align:center;text-wrap:balance}
+  .inventario.inv-vestir .inv-gesto{display:none}
+  .inventario .inv-lista .inv-itens{padding:8px;max-height:clamp(240px,48dvh,468px)}
+  .inv-grade{--espaco:6px}
+  #conteudo .eq-heroi .inv-vaga-escolhida{outline:2px solid #8cfce0;outline-offset:-1px;background:#22504b}
+  #painel:has(.inv-detalhe .inv-leitura){height:100%}
+  #painel:has(.inv-detalhe .inv-leitura) #conteudo{flex:1;overflow:hidden}
+  .inventario.inv-detalhe:has(.inv-leitura){display:flex;flex-direction:column;min-height:0;height:100%}
+  .inv-detalhe:has(.inv-leitura) #inv-painel{flex:1;min-height:0}
+  .inv-detalhe:has(.inv-leitura) .inv-rodape,.inv-detalhe .inv-toque,.inv-detalhe .inv-origem{display:none}
+  .inv-detalhe:has(.inv-leitura) .inv-colunas{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(74px,17.3dvh,156px) minmax(0,1fr);height:100%;gap:7px}
+  .inv-detalhe:has(.inv-leitura) .inv-cofres{display:block;min-height:0;order:-1}
+  .inv-detalhe:has(.inv-leitura) .inv-lista.inv-ativa{display:flex;height:100%;min-height:0}
+  .inv-detalhe:has(.inv-leitura) .inv-lista .inv-itens{max-height:none}
+  .inv-detalhe:has(.inv-leitura) .inv-ficha{min-height:0;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;gap:0;padding:0}
+  .inv-ficha .inv-leitura{flex:1 1 auto;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;min-height:0;gap:7px;padding:10px;scrollbar-color:#76a29d transparent;scrollbar-width:thin}
+  .inv-leitura>*{flex-shrink:0}
+  .inv-leitura .inv-nome{gap:9px}
+  #conteudo .inv-leitura .inv-nome h3{font-size:1.1em;line-height:1.12}
+  #conteudo .inv-leitura .inv-nome small{font-size:.82em}
+  .inv-leitura .inv-imagem span{width:42px!important;height:42px!important}
+  .inv-leitura .inv-atual{padding:7px 9px}
+  .inv-leitura .inv-atual .inv-atributos{margin-top:4px}
+  .inv-leitura .inv-atual small{font-size:.86em}
+  .inv-leitura .inv-atual b{margin:2px 0}
+  .inv-leitura .inv-inalterados>summary{display:list-item;min-height:44px;padding:11px 0}
+  .inv-leitura .inv-inalterados{margin:0 0 -4px;padding:0;background:none;border:none;border-top:1px solid #61848742;border-radius:0}
+  .inv-leitura .inv-inalterados[open]{margin:0}
+  .inv-ficha .inv-fixas{flex:0 0 auto;display:grid;gap:6px;padding:7px;background:#0d202d;border-top:1px solid #806b49}
+  .inv-fixas .inv-par,.inv-rodape-item:has(.inv-aplicar){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .inv-fixas .inv-rodape-item:has(.inv-aplicar){grid-template-columns:minmax(0, .9fr) minmax(0,1.2fr)}
+  #conteudo .inv-fixas button{align-items:center;font-size:.94em;padding:6px 4px;line-height:1.2}
+  .inv-fixas .inv-aplicar:disabled{color:#bbcfcd}
+  .inv-revisao .inv-ficha .inv-confirmar .inv-par{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+}
+@media(max-width:939px) and (orientation:portrait){
+  .inv-detalhe:has(.inv-leitura) .inv-colunas:not(:has(.inv-ativa .inv-grade>:nth-child(6))){grid-template-rows:auto minmax(0,1fr)}
+  .inv-detalhe:has(.inv-leitura) .inv-colunas:not(:has(.inv-ativa .inv-grade>:nth-child(6))) .inv-lista.inv-ativa{height:auto;max-height:22dvh}
+}
+@media(max-width:939px) and (orientation:portrait) and (max-height:700px){
+  .inv-detalhe:has(.inv-leitura) .inv-colunas{grid-template-rows:clamp(66px,calc(20vw + 1px),86px) minmax(0,1fr)}
+  .inv-ficha .inv-leitura{padding:8px;gap:5px}
+  .inv-ficha .inv-leitura .inv-atual{padding:5px 7px}
+  .inv-ficha .inv-estado{padding-bottom:4px}
+}
+@media(max-width:939px) and (orientation:landscape){
+  .inv-abas{font-size:calc(clamp(12px,1.96vw,15px) * var(--escala,1));grid-template-columns:repeat(auto-fit,minmax(min(100%,max(5.2em,12.5% - 3.5px)),1fr))}
+  #conteudo .inventario .inv-aba{letter-spacing:-.02em;padding-inline:0}
+  .inv-colunas:not(.inv-detalhe .inv-colunas) .inv-origem{grid-column:1/-1}
+  .inv-vestir .inv-colunas{grid-template-columns:1fr!important}
+  .inv-detalhe:has(.inv-leitura) .inv-colunas{grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr)}
+  .inv-detalhe .inv-ficha .inv-fixas{grid-column:auto;grid-row:auto}
+}
+@media(max-width:419px){
+  @container style(--escala:1.5) or style(--escala:1.3){
+    .inv-topo{grid-template-columns:minmax(0,1fr) 44px}
+    .inv-busca{grid-column:1/-1}
+    .inv-ouro-mobile{white-space:nowrap}
+  }
+}
+@media(max-width:939px) and (orientation:landscape) and (min-width:700px){
+  .inv-ficha .inv-fixas:has(.inv-par){grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+}
+@media(max-height:465px) and (max-width:939px){
+  #painel:has(.inv-detalhe .inv-leitura) #cabeca{padding-block:0}
+  .inv-ficha .inv-fixas{gap:4px;padding:4px}
+  .inv-ficha .inv-leitura{padding:6px;gap:5px}
+}
+
 #painel:has(.te-cabecalho){width:min(620px,100%);border-color:#dcb875;background:radial-gradient(ellipse at 13% 0,#163d43,#0c232d 48%,#0a1722);box-shadow:0 0 0 3px #34281c,0 0 0 4px #bb9554,0 24px 72px #000c}
 #painel:has(.te-estudo){width:min(1060px,100%);height:min(940px,100%)}
 #painel:has(.te-cabecalho) #cabeca{background:linear-gradient(110deg,#1c4145,#101c2a);border-color:#96733d;padding:8px 16px}
@@ -1314,6 +1411,6 @@ div.pr-selo{background:#041820;color:#f7d797;border:1px solid #675439}
     },true)
   })()
 </script>
-<script defer src="./lotus-d57cd860505e.js"></script>
+<script defer src="./lotus-8c640411d238.js"></script>
 </body></html>
 
