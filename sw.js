@@ -1,7 +1,7 @@
-const edicao='18fc30615f24', hash='aea11670b0571983c1b5af46efe2915a108997f491e1dddb02922f9585b2e979'
+const edicao='42a7e4ceaf84', hash='86a306c774558e3a15cddf9b6eb26ffd3216ac0a96fe03eaffe9e8ec11ad4558'
 const escopo=self.registration.scope, prefixo='lotus-empire-'+escopo+'::'
 const nome=prefixo+hash.slice(0,12), chave=escopo+'index.html'
-const paginas=["","index.html","pixi/","pixi/index.html","laboratorio/","laboratorio/index.html","atelie/","atelie/index.html"]
+const paginas=["","index.html","pixi/","pixi/index.html","laboratorio/","laboratorio/index.html","atelie/","atelie/index.html","mapas/","mapas/index.html"]
 const rotas=new Set(paginas.map(s=>new URL(escopo+s).pathname))
 async function valido(r){
   if(!r.ok||!r.headers.get('content-type')?.includes('text/html'))return false
