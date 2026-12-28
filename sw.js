@@ -1,7 +1,7 @@
-const edicao='8ee1e5af5569', hash='345b34aff063feac137453d713ead3ab50e905686077d328109fd22dd5fe1444'
+const edicao='18fc30615f24', hash='aea11670b0571983c1b5af46efe2915a108997f491e1dddb02922f9585b2e979'
 const escopo=self.registration.scope, prefixo='lotus-empire-'+escopo+'::'
 const nome=prefixo+hash.slice(0,12), chave=escopo+'index.html'
-const paginas=['','index.html','pixi/','pixi/index.html','laboratorio/','laboratorio/index.html']
+const paginas=["","index.html","pixi/","pixi/index.html","laboratorio/","laboratorio/index.html","atelie/","atelie/index.html"]
 const rotas=new Set(paginas.map(s=>new URL(escopo+s).pathname))
 async function valido(r){
   if(!r.ok||!r.headers.get('content-type')?.includes('text/html'))return false
@@ -9,7 +9,7 @@ async function valido(r){
   return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')===hash
 }
 self.addEventListener('install',e=>e.waitUntil((async()=>{
-  let r=await fetch(escopo+'laboratorio/',{cache:'force-cache'})
+  let r=await fetch(escopo+'atelie/',{cache:'force-cache'})
   if(!await valido(r)){
     r=await fetch(chave+'?v='+hash.slice(0,12),{cache:'no-store'})
     if(!await valido(r))throw Error('O pacote novo ainda não está disponível.')
