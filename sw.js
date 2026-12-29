@@ -1,4 +1,4 @@
-const edicao='42a7e4ceaf84', hash='86a306c774558e3a15cddf9b6eb26ffd3216ac0a96fe03eaffe9e8ec11ad4558'
+const edicao='b8f69771f42c', hash='3cd90f74d699b3e29e86dfbc6e6e1da332448a7d4cc4617fbe61c49c502b1a36'
 const escopo=self.registration.scope, prefixo='lotus-empire-'+escopo+'::'
 const nome=prefixo+hash.slice(0,12), chave=escopo+'index.html'
 const paginas=["","index.html","pixi/","pixi/index.html","laboratorio/","laboratorio/index.html","atelie/","atelie/index.html","mapas/","mapas/index.html"]
