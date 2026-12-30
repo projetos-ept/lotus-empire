@@ -1,0 +1,611 @@
+{
+  "versao": 1,
+  "origem": "CREDITOS.md",
+  "producao": {
+    "registro": "origem.md",
+    "sha256": "6e744f2e8fe76a147a1978a235aaa33f9a2073b66a4f2967f0ff68390fd5a3ec",
+    "licencas": [
+      {
+        "caminho": "bancos/VSCO-2-CE/LICENSE",
+        "uso": "CC0 1.0",
+        "sha256": "4d2eef679d5faf924534bcc132646322e9a852ce50ae5616694e0b95f7b8275d"
+      },
+      {
+        "caminho": "bancos/VCSL/LICENSE",
+        "uso": "CC0 1.0",
+        "sha256": "f4e7f373b9b996950337e8d41a4a2939c2d90b7725e9baf3d5084a22717ad328"
+      },
+      {
+        "caminho": "bancos/karoryfer-cello/LICENSE",
+        "uso": "CC0 1.0",
+        "sha256": "f4e7f373b9b996950337e8d41a4a2939c2d90b7725e9baf3d5084a22717ad328"
+      },
+      {
+        "caminho": "bancos/freepats-world-percussion/LICENSE.txt",
+        "uso": "CC0 1.0",
+        "sha256": "f4e7f373b9b996950337e8d41a4a2939c2d90b7725e9baf3d5084a22717ad328"
+      },
+      {
+        "caminho": "bancos/oramics-ir/IR/Voxengo/LICENSE.txt",
+        "uso": "Som renderizado",
+        "sha256": "76432ea1e85df29ac66c53f133fa183fda0da698ef0a655ae3e0df90d709c983"
+      }
+    ]
+  },
+  "faixas": [
+    {
+      "id": "shambala_cidade_01",
+      "arquivo": "audio/shambala_cidade_01.ogg",
+      "titulo": "As primeiras barcas",
+      "situacao": "cidade",
+      "regente": "",
+      "mapa": "Praça de Shambala (Amanhecer)",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6400000,
+      "duracao": 133.33333333333334,
+      "lufs": -19,
+      "picoDbtp": -4.9,
+      "loopInicio": 0,
+      "loopFim": 133.33333333333334,
+      "entradas": [
+        0,
+        13.333,
+        40,
+        80
+      ],
+      "saidas": [
+        40,
+        80,
+        106.667,
+        133.33333333333334
+      ],
+      "bytes": 2385847,
+      "sha256": "a135bb417e509420a69daf2c5458b2ab0e7f79124c3df97d3f12ea64cf3c75b2",
+      "sessaoSha256": "9ac32bdabd8af076477b9fff4c4a909a7a86b9ccbd7c8a320162dab9bd233e18",
+      "relatorioSha256": "12394ddcbaab20cd882cc590169f7cd5ed4ae7bfa389823bd248f8d747a2a151",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "shambala_cidade_02",
+      "arquivo": "audio/shambala_cidade_02.ogg",
+      "titulo": "Mercado das Marés",
+      "situacao": "cidade",
+      "regente": "",
+      "mapa": "Mercado das Marés",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6336000,
+      "duracao": 132,
+      "lufs": -19,
+      "picoDbtp": -3.2,
+      "loopInicio": 0,
+      "loopFim": 132,
+      "entradas": [
+        0,
+        12,
+        48,
+        84
+      ],
+      "saidas": [
+        48,
+        84,
+        108,
+        132
+      ],
+      "bytes": 2550125,
+      "sha256": "e3024f310f1588cfab676e2668518742d5a2210b00cee1908308144c8503053c",
+      "sessaoSha256": "68b660b35dff2d7639e0aa378b0af862ea218b63bf7c5a41341c3171b0b25a36",
+      "relatorioSha256": "5706ff2d675a029f9b979b7cb0859d296e02a8b1afd8372de8840d72b13371f7",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "shambala_cidade_03",
+      "arquivo": "audio/shambala_cidade_03.ogg",
+      "titulo": "Lamparinas da ponte",
+      "situacao": "cidade",
+      "regente": "",
+      "mapa": "Posto da Ponte (Anoitecer)",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6669474,
+      "duracao": 138.947375,
+      "lufs": -19,
+      "picoDbtp": -5.8,
+      "loopInicio": 0,
+      "loopFim": 138.947375,
+      "entradas": [
+        0,
+        12.632,
+        50.526,
+        88.421
+      ],
+      "saidas": [
+        50.526,
+        88.421,
+        113.684,
+        138.947375
+      ],
+      "bytes": 2433829,
+      "sha256": "3046b7321c2c4e410306a5edd782c7866becae530a528d5cc9ab82ae22703b2d",
+      "sessaoSha256": "5aa12230cf45252078d1f92cda3377c0b20db97e0345319c38fb6568ba413b38",
+      "relatorioSha256": "52cd6de41f8af3c8ad3170cb4e83537c0794392eb21864048047bfa5dad998b2",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "shambala_exploracao_01",
+      "arquivo": "audio/shambala_exploracao_01.ogg",
+      "titulo": "A trilha das águas",
+      "situacao": "exploracao",
+      "regente": "",
+      "mapa": "Cais de Shambala",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6400000,
+      "duracao": 133.33333333333334,
+      "lufs": -17,
+      "picoDbtp": -1.8,
+      "loopInicio": 0,
+      "loopFim": 133.33333333333334,
+      "entradas": [
+        0,
+        8.889,
+        26.667,
+        44.444,
+        97.778
+      ],
+      "saidas": [
+        26.667,
+        44.444,
+        80,
+        97.778,
+        133.33333333333334
+      ],
+      "bytes": 2565194,
+      "sha256": "b2c59a0d5cccd68aa898868eaa8b46419d28df7d7e1a8765af9714a9981cebdc",
+      "sessaoSha256": "f250fa0d3977a76fac2d414fea71a6b5d56ea77d8d1a604ad1d008356911eee3",
+      "relatorioSha256": "7a4dfc33febeb145cba551b6d6864d7dc455967b985f07baebec2e3068974c3d",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "shambala_exploracao_02",
+      "arquivo": "audio/shambala_exploracao_02.ogg",
+      "titulo": "As duas mós",
+      "situacao": "exploracao",
+      "regente": "",
+      "mapa": "Moinho das Marés e Ponte das Cheias",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6355862,
+      "duracao": 132.41379166666667,
+      "lufs": -17,
+      "picoDbtp": -2.1,
+      "loopInicio": 0,
+      "loopFim": 132.41379166666667,
+      "entradas": [
+        0,
+        8.276,
+        24.828,
+        41.379,
+        91.034
+      ],
+      "saidas": [
+        24.828,
+        41.379,
+        74.483,
+        91.034,
+        132.41379166666667
+      ],
+      "bytes": 2564453,
+      "sha256": "02ae6da0ea86561a7fd254f668db1c679514a4ce2fb8eb091c5d4c56b92dfd96",
+      "sessaoSha256": "8c87282a01f178215cc2e199b9392dfd424bdc6340aff5aa6f870bfda0a92428",
+      "relatorioSha256": "07acee6a69b7206aea5d55993d2b1f40ff730517947282d5c6e9b9527a474686",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "shambala_exploracao_03",
+      "arquivo": "audio/shambala_exploracao_03.ogg",
+      "titulo": "Ecos sob a pedra",
+      "situacao": "exploracao",
+      "regente": "",
+      "mapa": "Cisternas de Dev e Alfândega do Cais",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6144000,
+      "duracao": 128,
+      "lufs": -16.9,
+      "picoDbtp": -1.2,
+      "loopInicio": 0,
+      "loopFim": 128,
+      "entradas": [
+        0,
+        8,
+        24,
+        48,
+        80
+      ],
+      "saidas": [
+        24,
+        40,
+        80,
+        96,
+        128
+      ],
+      "bytes": 2308527,
+      "sha256": "00269fe65e18035436e7c72999935230ea2c3732a8a3986512844ad785082b76",
+      "sessaoSha256": "9c59e5c7ae4be31e85898f2b11b1a20c2c32eb25dd4d4ad71640cc09f180dd7c",
+      "relatorioSha256": "d75131c4b5197b360e18b2141298126c3abd41d801a52aca5c619370b7ef4ef6",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "shambala_chefe_01",
+      "arquivo": "audio/shambala_chefe_01.ogg",
+      "titulo": "O casco oco",
+      "situacao": "chefe",
+      "regente": "",
+      "mapa": "Barqueiro e Gigante",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 5588060,
+      "duracao": 116.41791666666667,
+      "lufs": -16,
+      "picoDbtp": -1.5,
+      "loopInicio": 0,
+      "loopFim": 116.41791666666667,
+      "entradas": [
+        0,
+        8.955,
+        35.821,
+        62.687
+      ],
+      "saidas": [
+        35.821,
+        53.731,
+        80.597,
+        116.41791666666667
+      ],
+      "bytes": 2161576,
+      "sha256": "34b2458049575ae2474fd2e1a068ab484807a193c36b1ee94b11348b17c1661b",
+      "sessaoSha256": "bb733bb0f5aaa13cd3295b080d1d7110796f084d250d64da0a0ed45b937cf9a4",
+      "relatorioSha256": "4592d19aab67a1c25e25dc8bf4c367c7e905e776a30e3f321e398b77efd930a5",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "shambala_chefe_02",
+      "arquivo": "audio/shambala_chefe_02.ogg",
+      "titulo": "Nove arcos sobre o rio",
+      "situacao": "chefe",
+      "regente": "",
+      "mapa": "Senhora do Nono Arco e Serpente dos Sete Potes",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 5516620,
+      "duracao": 114.92958333333333,
+      "lufs": -16,
+      "picoDbtp": -1.2,
+      "loopInicio": 0,
+      "loopFim": 114.92958333333333,
+      "entradas": [
+        0,
+        6.761,
+        20.282,
+        54.085,
+        67.606
+      ],
+      "saidas": [
+        20.282,
+        47.324,
+        67.606,
+        94.648,
+        114.92958333333333
+      ],
+      "bytes": 2235277,
+      "sha256": "46b1276d1c73385f95d6fa4f419f82bd742dba7aa4f934b0b2e5aeab5995358c",
+      "sessaoSha256": "a03aa948622f7a53f757deced327b56efc79f1151ded941a6e21cffd516ede80",
+      "relatorioSha256": "36e52164bcc6bd761a142d5d39485b3d743ef461efa970bd649f66243403eee3",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "shambala_chefe_03",
+      "arquivo": "audio/shambala_chefe_03.ogg",
+      "titulo": "Juramento do Guardião",
+      "situacao": "chefe",
+      "regente": "",
+      "mapa": "Guardião do Cais",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 5915676,
+      "duracao": 123.24325,
+      "lufs": -16,
+      "picoDbtp": -1.5,
+      "loopInicio": 0,
+      "loopFim": 123.24325,
+      "entradas": [
+        0,
+        6.486,
+        19.459,
+        58.378,
+        84.324
+      ],
+      "saidas": [
+        19.459,
+        45.405,
+        58.378,
+        84.324,
+        123.24325
+      ],
+      "bytes": 2286778,
+      "sha256": "af260503c23dbfd1b817072774a0d4cb6df2e6eae7fcc3956c74f535596f7fa5",
+      "sessaoSha256": "ebc963e0c5017abc1df6dd45c81e4b93fa278015837226fdfc3dc07e26559914",
+      "relatorioSha256": "178163d458772f1e3d558501d2bb112e4395303891c11720ec6adae0561bd926",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "regente_varuna",
+      "arquivo": "audio/regente_varuna.ogg",
+      "titulo": "A lei das marés",
+      "situacao": "regente",
+      "regente": "varuna",
+      "mapa": "Vigília das Marés",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6480000,
+      "duracao": 135,
+      "lufs": -16.1,
+      "picoDbtp": -2.2,
+      "loopInicio": 0,
+      "loopFim": 135,
+      "entradas": [
+        0,
+        9.643,
+        28.929,
+        70.714
+      ],
+      "saidas": [
+        28.929,
+        57.857,
+        109.286,
+        135
+      ],
+      "bytes": 2306427,
+      "sha256": "a51e3a1225b9fe21f720f01909df42736bed912cb29a68e74ca4ed29a4523ba9",
+      "sessaoSha256": "58aba6f9f0794801cca3b0d1a5304fae5a0d864f2af6330b117bef1f13f19855",
+      "relatorioSha256": "41a732de0de5a45470b1d2b0a3f69068663de24d5a479dd330d5ee1e2e701869",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "regente_kubera",
+      "arquivo": "audio/regente_kubera.ogg",
+      "titulo": "Sete cofres de bronze",
+      "situacao": "regente",
+      "regente": "kubera",
+      "mapa": "Os sete potes rachados",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6528000,
+      "duracao": 136,
+      "lufs": -16,
+      "picoDbtp": -1.4,
+      "loopInicio": 0,
+      "loopFim": 136,
+      "entradas": [
+        0,
+        12,
+        56,
+        88
+      ],
+      "saidas": [
+        44,
+        56,
+        88,
+        136
+      ],
+      "bytes": 2498864,
+      "sha256": "1a9232ff45d7e4d3fe2231d2ce9b0564574cc7f75021e761e9590de8e13a9cd1",
+      "sessaoSha256": "cbcf279ece31a3cd9890416a05ede3fb34f64d12e965cf5fbb224e2d25dc8f1b",
+      "relatorioSha256": "dd608df8bcd9bc117cf6b5ccfdf6c116a9eb85c1d93cc6bc1e964616f6c818a2",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "regente_agni",
+      "arquivo": "audio/regente_agni.ogg",
+      "titulo": "O fogo da oferenda",
+      "situacao": "regente",
+      "regente": "agni",
+      "mapa": "Colheita rubra",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6451200,
+      "duracao": 134.4,
+      "lufs": -16,
+      "picoDbtp": -1.2,
+      "loopInicio": 0,
+      "loopFim": 134.4,
+      "entradas": [
+        0,
+        9.6,
+        38.4,
+        76.8
+      ],
+      "saidas": [
+        38.4,
+        57.6,
+        115.2,
+        134.4
+      ],
+      "bytes": 2325273,
+      "sha256": "a11f2f05e6772049c83d5b3ffac0c261555aed8671d11291b3e2fe11b9660d66",
+      "sessaoSha256": "dba31b82879ad50896448f0becf9b1e3b4e5f95e694cc901bedc8f1b18ddbe38",
+      "relatorioSha256": "c2ca77ceb306f62b16a07cbd27c1aa1191946d3737ca66ee0456917c480f0511",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "regente_vayu",
+      "arquivo": "audio/regente_vayu.ogg",
+      "titulo": "O fôlego das alturas",
+      "situacao": "regente",
+      "regente": "vayu",
+      "mapa": "Cerco nas nuvens",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6203077,
+      "duracao": 129.23077083333334,
+      "lufs": -16,
+      "picoDbtp": -1.3,
+      "loopInicio": 0,
+      "loopFim": 129.23077083333334,
+      "entradas": [
+        0,
+        9.231,
+        33.846,
+        73.846
+      ],
+      "saidas": [
+        33.846,
+        58.462,
+        95.385,
+        129.23077083333334
+      ],
+      "bytes": 2427209,
+      "sha256": "7e8f7682ce93bdce6afa8a555af5034be1e7c63a8885dc9aa435f8e1c4e8bead",
+      "sessaoSha256": "0e315ed0fe4c5cd068f7d37b32bec7df61b6a5882816f179d2064a9ac380a4a7",
+      "relatorioSha256": "1330a63bec655564fa1c435a2a33f059fadae66ea7efe50a2a54cc177bbaa8cf",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "regente_indra",
+      "arquivo": "audio/regente_indra.ogg",
+      "titulo": "A coroa do trovão",
+      "situacao": "regente",
+      "regente": "indra",
+      "mapa": "A coroa partida",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6400000,
+      "duracao": 133.33333333333334,
+      "lufs": -16.1,
+      "picoDbtp": -1.4,
+      "loopInicio": 0,
+      "loopFim": 133.33333333333334,
+      "entradas": [
+        0,
+        10,
+        36.667,
+        73.333
+      ],
+      "saidas": [
+        36.667,
+        56.667,
+        113.333,
+        133.33333333333334
+      ],
+      "bytes": 2346199,
+      "sha256": "351c6c160b708ca703b9170f4132338626575f998abc0e48cb6829e5a41197a9",
+      "sessaoSha256": "d26365ba7540345f010679a07426e03b098b7e37126416dd5be1f296b8465f79",
+      "relatorioSha256": "46c93065fd3c1fcd021518561457ceba1cf3dc6044fe9221ee8fd554da3899ab",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "regente_yama",
+      "arquivo": "audio/regente_yama.ogg",
+      "titulo": "O peso de um nome",
+      "situacao": "regente",
+      "regente": "yama",
+      "mapa": "O salão sem rei",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6720000,
+      "duracao": 140,
+      "lufs": -16,
+      "picoDbtp": -1.3,
+      "loopInicio": 0,
+      "loopFim": 140,
+      "entradas": [
+        0,
+        10,
+        30,
+        70
+      ],
+      "saidas": [
+        30,
+        50,
+        90,
+        140
+      ],
+      "bytes": 2443597,
+      "sha256": "16071f711e17bc88e9cc67c9745047bbc73f5d399424f5711effe5aea805f78d",
+      "sessaoSha256": "52f4a7b1efb59d5ec0b10422a76a8fdcac3bcea0b7ad36fd3ffe7359103cb433",
+      "relatorioSha256": "d95e28c06e558874cb9a97fe14bc337e5cc5b976251429faf5afe5e5545fc067",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "regente_nirrti",
+      "arquivo": "audio/regente_nirrti.ogg",
+      "titulo": "Quando o lago se parte",
+      "situacao": "regente",
+      "regente": "nirrti",
+      "mapa": "A queda do lago",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6400000,
+      "duracao": 133.33333333333334,
+      "lufs": -16,
+      "picoDbtp": -1.2,
+      "loopInicio": 0,
+      "loopFim": 133.33333333333334,
+      "entradas": [
+        0,
+        10,
+        20,
+        73.333,
+        90
+      ],
+      "saidas": [
+        20,
+        46.667,
+        73.333,
+        113.333,
+        133.33333333333334
+      ],
+      "bytes": 2131907,
+      "sha256": "99d17739f0f39933cadc5c0f2a8d19d5991fc36c595054dc03466f828717a367",
+      "sessaoSha256": "db90242fc070038433e7973fc7a88e9497259f3bc29d0c4847440e4ca97e982f",
+      "relatorioSha256": "48ae7cef76efe013f3ab8b22b076b8ea7b9f379dbb9e567e23da76ac5fa98cbb",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "regente_ishana",
+      "arquivo": "audio/regente_ishana.ogg",
+      "titulo": "O fio que volta a nascer",
+      "situacao": "regente",
+      "regente": "ishana",
+      "mapa": "A última lançadeira",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6981818,
+      "duracao": 145.45454166666667,
+      "lufs": -16,
+      "picoDbtp": -2.1,
+      "loopInicio": 0,
+      "loopFim": 145.45454166666667,
+      "entradas": [
+        0,
+        10.909,
+        40,
+        80
+      ],
+      "saidas": [
+        40,
+        72.727,
+        134.545,
+        145.45454166666667
+      ],
+      "bytes": 2641250,
+      "sha256": "14484aa2759e3db64fa06028cc9a9508e9bb534df6ac573a2c32a17c6f032c08",
+      "sessaoSha256": "432f28132e7288fd134500f7ce148cdbf2fe14acdea5f6d3b996ce54dc600ff5",
+      "relatorioSha256": "758eaaa21a7fb44c40254cd546747341fd513632a0484439df84395c351e1d2b",
+      "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    }
+  ],
+  "pendentes": []
+}
