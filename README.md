@@ -4,4 +4,4 @@
 
 Escolha uma classe e converse com Nara na Praça de Shambala. A partida fica neste navegador. Use o botão de ajustes no topo da Viagem para exportar seu progresso antes de trocar de aparelho ou apagar os dados do site.
 
-Edição do jogador d963abe65e4b.
+Edição do jogador 77ca87e86e3f.
