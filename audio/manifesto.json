@@ -605,7 +605,137 @@
       "sessaoSha256": "432f28132e7288fd134500f7ce148cdbf2fe14acdea5f6d3b996ce54dc600ff5",
       "relatorioSha256": "758eaaa21a7fb44c40254cd546747341fd513632a0484439df84395c351e1d2b",
       "testeLoopProducao": "APROVADO (3 voltas sem estalo/corte)"
+    },
+    {
+      "id": "devocao_templo",
+      "arquivo": "audio/devocao_templo.ogg",
+      "titulo": "O Limiar do Eterno",
+      "situacao": "devocao",
+      "mapa": "Templo Celestial (Acima das Nuvens)",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 6981818,
+      "duracao": 145.45454166666667,
+      "lufs": -17.5,
+      "picoDbtp": -2.6,
+      "loopInicio": 0,
+      "loopFim": 145.45454166666667,
+      "entradas": [
+        0.0,
+        29.091,
+        58.182,
+        87.273
+      ],
+      "saidas": [
+        29.091,
+        58.182,
+        87.273,
+        123.636,
+        145.45454166666667
+      ],
+      "bytes": 2580699,
+      "sha256": "35630f442604abf578df44c651c25ddc47ea421af628072d57459d38959e104d",
+      "relatorioSha256": "366d66b5fc3ce45d3744f47df7fa9f72a6c0c305c2ab2a0cf36e05d144ff3468"
+    },
+    {
+      "id": "devocao_brahma",
+      "arquivo": "audio/devocao_brahma.ogg",
+      "titulo": "Brahma — A Primeira Luz",
+      "situacao": "devocao",
+      "mapa": "Estátua de Brahma (A Primeira Luz)",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 7089231,
+      "duracao": 147.6923125,
+      "lufs": -17.0,
+      "picoDbtp": -2.4,
+      "loopInicio": 0,
+      "loopFim": 147.6923125,
+      "entradas": [
+        0.0,
+        27.692,
+        64.615,
+        96.923
+      ],
+      "saidas": [
+        27.692,
+        64.615,
+        96.923,
+        129.231,
+        147.6923125
+      ],
+      "bytes": 3139571,
+      "sha256": "4e5ffc84384e56b458550f132ac1f9b442b18ef3ff16116cd520a1303bb0582a",
+      "relatorioSha256": "366d66b5fc3ce45d3744f47df7fa9f72a6c0c305c2ab2a0cf36e05d144ff3468"
+    },
+    {
+      "id": "devocao_vishnu",
+      "arquivo": "audio/devocao_vishnu.ogg",
+      "titulo": "Vishnu — O Guardião dos Mundos",
+      "situacao": "devocao",
+      "mapa": "Estátua de Vishnu (O Guardião dos Mundos)",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 7262609,
+      "duracao": 151.30435416666666,
+      "lufs": -16.5,
+      "picoDbtp": -2.1,
+      "loopInicio": 0,
+      "loopFim": 151.30435416666666,
+      "entradas": [
+        0.0,
+        20.87,
+        57.391,
+        88.696
+      ],
+      "saidas": [
+        20.87,
+        57.391,
+        88.696,
+        130.435,
+        151.30435416666666
+      ],
+      "bytes": 2706472,
+      "sha256": "2cc37c3cf144bd02c5b4c1845e406fe7fcaf772e87359a68bad5e4529f03e674",
+      "relatorioSha256": "366d66b5fc3ce45d3744f47df7fa9f72a6c0c305c2ab2a0cf36e05d144ff3468"
+    },
+    {
+      "id": "devocao_shiva",
+      "arquivo": "audio/devocao_shiva.ogg",
+      "titulo": "Shiva — A Dança do Infinito",
+      "situacao": "devocao",
+      "mapa": "Estátua de Shiva (A Dança do Infinito)",
+      "canais": 2,
+      "frequencia": 48000,
+      "amostras": 7275789,
+      "duracao": 151.5789375,
+      "lufs": -16.0,
+      "picoDbtp": -1.6,
+      "loopInicio": 0,
+      "loopFim": 151.5789375,
+      "entradas": [
+        0.0,
+        18.947,
+        50.526,
+        82.105
+      ],
+      "saidas": [
+        18.947,
+        50.526,
+        82.105,
+        132.632,
+        151.5789375
+      ],
+      "bytes": 3215399,
+      "sha256": "54f7ff252ef6d27a02ef3fae865933b2496a95b6a511e1e44e03aa3445e2587b",
+      "relatorioSha256": "366d66b5fc3ce45d3744f47df7fa9f72a6c0c305c2ab2a0cf36e05d144ff3468"
     }
   ],
-  "pendentes": []
+  "pendentes": [],
+  "devocao": {
+    "credito": "A Ascensão Divina · Lotus Empire Trilha",
+    "origemSha256": "c8a89e5b1cf1e43810aac478a779a9c17e703d7099ccfb9f9c35b21f7b5653e9",
+    "catalogoSha256": "29648be5a37fada26e5a3e20cd488ad8f0c66bb6615edc03e814ae7feb104952",
+    "relatorioSha256": "366d66b5fc3ce45d3744f47df7fa9f72a6c0c305c2ab2a0cf36e05d144ff3468"
+  }
 }
