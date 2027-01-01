@@ -1,0 +1,42 @@
+{
+  "id": "./",
+  "name": "Lotus Empire · Shambala",
+  "short_name": "Lotus Empire",
+  "description": "RPG de ação isométrico em Shambala. Explore regiões, evolua cinco classes, refine equipamentos e enfrente chefes mesmo sem internet.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#09212a",
+  "theme_color": "#0d2229",
+  "categories": [
+    "games",
+    "roleplaying"
+  ],
+  "icons": [
+    {
+      "src": "arte/jogo/f899ead3159a09d195edf96f37e3b5d783f7dfb45f25e4780a3b84a71ec34266.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "arte/jogo/0adb390c1f4f1accf9dc3b658a6dbda8ebb4743e03f8768f67c94f37e0b760e5.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "arte/jogo/d44bcd7913106d5ac03d215313f084997c7635d52934ba5d643aa76f3291010c.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
